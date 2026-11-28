@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { useMotionValueEvent, type MotionValue } from 'framer-motion'
 import FolderCard, { type FolderMode } from './FolderCard'
 import type { InnerPocketCardArt } from '../config/folderInnerCardArt'
+import type { InnerPocketCardDef } from '../config/folderDesign'
 import type { PileFocusScrimState } from './FolderInnerCards'
 import type { SpreadCardLayout } from '../utils/innerCardSpread'
 
@@ -35,6 +36,8 @@ interface StackFolderItemProps {
   dockSinkPx?: number
   spreadRetractUndock?: boolean
   innerCardArt?: readonly InnerPocketCardArt[]
+  innerCards?: readonly InnerPocketCardDef[]
+  uniformArtScale?: boolean
   onPileCardFocusChange?: (scrim: PileFocusScrimState) => void
 }
 
@@ -65,6 +68,8 @@ export default function StackFolderItem({
   dockSinkPx = 0,
   spreadRetractUndock = false,
   innerCardArt,
+  innerCards,
+  uniformArtScale = false,
   onPileCardFocusChange,
 }: StackFolderItemProps) {
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -106,6 +111,8 @@ export default function StackFolderItem({
         dockSinkPx={dockSinkPx}
         spreadRetractUndock={spreadRetractUndock}
         innerCardArt={innerCardArt}
+        innerCards={innerCards}
+        uniformArtScale={uniformArtScale}
         onPileCardFocusChange={onPileCardFocusChange}
       />
     </div>

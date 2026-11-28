@@ -3,8 +3,11 @@ import { motion } from 'framer-motion'
 import {
   FOLDER_DESIGN,
   folderHeightRatio,
+  INNER_CARDS,
   innerCardPocketFlapStartMs,
+  innerPocketTrioCount,
   SPREAD_PROMOTE,
+  type InnerPocketCardDef,
 } from '../config/folderDesign'
 import { FOLDER_ASPECT_RATIO } from '../config/folderImageLayout'
 import FolderInnerCards from './FolderInnerCards'
@@ -53,6 +56,8 @@ interface FolderCardProps {
   dockSinkPx?: number
   spreadRetractUndock?: boolean
   innerCardArt?: readonly InnerPocketCardArt[]
+  innerCards?: readonly InnerPocketCardDef[]
+  uniformArtScale?: boolean
   onPileCardFocusChange?: (scrim: PileFocusScrimState) => void
 }
 
@@ -79,8 +84,11 @@ export default function FolderCard({
   dockSinkPx = 0,
   spreadRetractUndock = false,
   innerCardArt,
+  innerCards: innerCardsProp,
+  uniformArtScale = false,
   onPileCardFocusChange,
 }: FolderCardProps) {
+  const pocketLayout = innerCardsProp ?? INNER_CARDS
   const rootRef = useRef<HTMLDivElement>(null)
   const [flapHeldOpenForPocket, setFlapHeldOpenForPocket] = useState(false)
   /** Back trim stays open until the front flap finishes closing (avoids clip vs hinge mismatch). */
@@ -96,10 +104,10 @@ export default function FolderCard({
       return
     }
     setFlapHeldOpenForPocket(true)
-    const pocketCloseMs = innerCardPocketFlapStartMs()
+    const pocketCloseMs = innerCardPocketFlapStartMs(innerPocketTrioCount(pocketLayout))
     const timer = window.setTimeout(() => setFlapHeldOpenForPocket(false), pocketCloseMs)
     return () => window.clearTimeout(timer)
-  }, [mode])
+  }, [mode, pocketLayout])
 
   useEffect(() => {
     if (frontFlapOpen) {
@@ -262,6 +270,8 @@ export default function FolderCard({
           retractUndocksFolder={spreadRetractUndock}
           mirrored={stackFlipped}
           innerCardArt={innerCardArt}
+          innerCards={pocketLayout}
+          uniformArtScale={uniformArtScale}
           onPileCardFocusChange={onPileCardFocusChange}
         />
       )}

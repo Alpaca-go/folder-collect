@@ -54,6 +54,36 @@ export const INNER_CARDS = [
   { rotate: 10, x: 28, y: 0 },
 ] as const
 
+export type InnerPocketCardDef = {
+  readonly rotate: number
+  readonly x: number
+  readonly y: number
+  readonly dockOnly?: true
+}
+
+/** Second stack folder: `INNER_CARDS` slots 2–8 (same fan / offsets as folder 1’s visible stack). */
+export const SECOND_FOLDER_INNER_CARDS: readonly InnerPocketCardDef[] = INNER_CARDS.slice(2)
+
+export function innerCardsForFolderIndex(index: number): readonly InnerPocketCardDef[] {
+  return index === 1 ? SECOND_FOLDER_INNER_CARDS : INNER_CARDS
+}
+
+export function innerPocketDockOnlyCount(cards: readonly InnerPocketCardDef[]): number {
+  return cards.filter((card) => 'dockOnly' in card).length
+}
+
+export function innerPocketTrioCount(
+  cards: readonly InnerPocketCardDef[] = INNER_CARDS,
+): number {
+  return cards.length - innerPocketDockOnlyCount(cards)
+}
+
+export function innerPocketSpreadCount(
+  cards: readonly InnerPocketCardDef[] = INNER_CARDS,
+): number {
+  return cards.length + INNER_SPREAD_EXTRA_CARD_COUNT
+}
+
 /** Deeper cards revealed only while the folder is docked. */
 export const INNER_DOCK_ONLY_COUNT = INNER_CARDS.filter((card) => 'dockOnly' in card).length
 

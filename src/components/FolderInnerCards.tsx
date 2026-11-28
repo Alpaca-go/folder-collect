@@ -7,7 +7,8 @@ import {
   INNER_CARD_INTRO,
   INNER_CARD_SPREAD,
   INNER_CARDS,
-  INNER_DOCK_ONLY_COUNT,
+  innerPocketDockOnlyCount,
+  type InnerPocketCardDef,
   INNER_DOCK_REVEAL,
   SPREAD_PROMOTE,
   innerCardFaceScaleFromWidth,
@@ -27,7 +28,11 @@ import {
 } from '../utils/pocketCardGeometry'
 import { screenFixedPoseFromPocketCard } from '../utils/measureScreenCardPins'
 import type { InnerPocketCardArt } from '../config/folderInnerCardArt'
-import { innerPocketCardSize } from '../config/folderInnerCardArt'
+import {
+  innerPocketCardSize,
+  innerPocketCardSizeAtUniformScale,
+  innerPocketUniformScaleFromArt,
+} from '../config/folderInnerCardArt'
 import FolderInnerCardFace from './FolderInnerCardFace'
 
 type PocketSpreadPhase = 'hold' | 'centerSpin' | 'gather' | 'settled' | 'retract'
@@ -47,8 +52,12 @@ interface FolderInnerCardsProps {
   retractUndocksFolder?: boolean
   /** Mirrored stack layer: the cards present the same poses rotated 180° (artwork stays unflipped). */
   mirrored?: boolean
-  /** Art per pocket index (replaces placeholder card chrome). Length should match `INNER_CARDS`. */
+  /** Pocket layout; defaults to the nine-card stack. */
+  innerCards?: readonly InnerPocketCardDef[]
+  /** Art per pocket index (replaces placeholder card chrome). Length should match `innerCards`. */
   innerCardArt?: readonly InnerPocketCardArt[]
+  /** Same relative scale for every art asset (folder 2 yi ji liang fang). */
+  uniformArtScale?: boolean
   onPileCardFocusChange?: (scrim: PileFocusScrimState) => void
 }
 
@@ -72,11 +81,12 @@ function placeholderCardBoxShadow(shadowY: number, shadowBlur: number) {
 function pileStackBrightness(
   cardIndex: number,
   pileShift: number,
+  pocketCount: number,
   opts: { isPileFront: boolean; isPrevRising?: boolean },
 ): number {
   if (opts.isPileFront || opts.isPrevRising) return 1
-  const pileRank = (cardIndex + pileShift) % INNER_CARDS.length
-  const pileDepthFromTop = INNER_CARDS.length - 1 - pileRank
+  const pileRank = (cardIndex + pileShift) % pocketCount
+  const pileDepthFromTop = pocketCount - 1 - pileRank
   return Math.max(
     SPREAD_PROMOTE.pileStackDimMin,
     1 - pileDepthFromTop * SPREAD_PROMOTE.pileStackDimStep,
@@ -199,9 +209,13 @@ export default function FolderInnerCards({
   dockSinkPx = 0,
   retractUndocksFolder = false,
   mirrored = false,
+  innerCards: innerCardsProp,
   innerCardArt,
+  uniformArtScale = false,
   onPileCardFocusChange,
 }: FolderInnerCardsProps) {
+  const pocketLayout = innerCardsProp ?? INNER_CARDS
+  const dockOnlyCount = innerPocketDockOnlyCount(pocketLayout)
   const pocketRef = useRef<HTMLDivElement>(null)
   const spreadWasRetractRef = useRef(false)
   /** Flap-open centered pocket — same screen pose as fig.1 before dock. */
@@ -466,8 +480,8 @@ export default function FolderInnerCards({
     if (commit && Math.abs(deltaY) >= SPREAD_PROMOTE.pileSwitchDragPx) {
       /** Swipe up = next card (top drops under the pile); swipe down = previous card. */
       setPileShift((shift) => {
-        const next = (shift + (deltaY < 0 ? 1 : -1)) % INNER_CARDS.length
-        return next < 0 ? next + INNER_CARDS.length : next
+        const next = (shift + (deltaY < 0 ? 1 : -1)) % pocketLayout.length
+        return next < 0 ? next + pocketLayout.length : next
       })
     }
     resetPrevDrop()
@@ -479,25 +493,25 @@ export default function FolderInnerCards({
     if (spreadPhase === 'gather' && (!spreadLayouts?.length || !spreadOrigin)) return
     const pocket = pocketRef.current
     if (!pocket) return
-    const cards = [...pocket.querySelectorAll<HTMLElement>('[data-inner-pocket-card]')]
-    if (cards.length < INNER_CARDS.length) return
+    const cardEls = [...pocket.querySelectorAll<HTMLElement>('[data-inner-pocket-card]')]
+    if (cardEls.length < pocketLayout.length) return
     const pivot = spreadPortalRoot ? pageCenterFromElement(spreadPortalRoot) : null
-    setSpreadFrom(cards.map((el) => screenFixedPoseFromPocketCard(el)))
+    setSpreadFrom(cardEls.map((el) => screenFixedPoseFromPocketCard(el)))
     if (spreadPhase === 'centerSpin' && pivot) setSpinPivot(pivot)
-  }, [spreadPhase, spreadLayouts, spreadOrigin, spreadPortalRoot])
+  }, [spreadPhase, spreadLayouts, spreadOrigin, spreadPortalRoot, pocketLayout.length])
 
   useLayoutEffect(() => {
     if (spreadPhase !== 'retract' || !spreadOrigin) return
     const folder = pocketRef.current?.closest<HTMLElement>('[data-purpose="contact-card"]')
     if (!folder) return
     if (retractUndocksFolder) {
-      if (homeScreenPosesRef.current?.length === INNER_CARDS.length) {
+      if (homeScreenPosesRef.current?.length === pocketLayout.length) {
         setRetractTargets(homeScreenPosesRef.current)
         return
       }
       if (dockSinkPx > 0) {
         setRetractTargets(
-          pocketScreenFixedPoses(folder, spreadOrigin, 0, -dockSinkPx, mirrored),
+          pocketScreenFixedPoses(folder, spreadOrigin, 0, -dockSinkPx, mirrored, pocketLayout),
         )
         return
       }
@@ -505,14 +519,14 @@ export default function FolderInnerCards({
     if (
       useCenterSpinLayout &&
       spreadFrom &&
-      spreadFrom.length >= INNER_CARDS.length
+      spreadFrom.length >= pocketLayout.length
     ) {
       setRetractTargets(spreadFrom)
       return
     }
     const pocketPinOffsetY = dockSinkPx > 0 ? -dockSinkPx : 0
     setRetractTargets(
-      pocketScreenFixedPoses(folder, spreadOrigin, pocketPinOffsetY, 0, mirrored),
+      pocketScreenFixedPoses(folder, spreadOrigin, pocketPinOffsetY, 0, mirrored, pocketLayout),
     )
   }, [
     spreadPhase,
@@ -522,6 +536,7 @@ export default function FolderInnerCards({
     spreadFrom,
     retractUndocksFolder,
     mirrored,
+    pocketLayout,
   ])
 
   const { scale, folderHeight } = useFolderLayoutMetrics(pocketRef)
@@ -531,15 +546,23 @@ export default function FolderInnerCards({
     if (!showPocketLayer) return
     const pocket = pocketRef.current
     if (!pocket) return
-    const cards = [...pocket.querySelectorAll<HTMLElement>('[data-inner-pocket-card]')]
-    if (cards.length < INNER_CARDS.length) return
-    homeScreenPosesRef.current = cards.map((el) => screenFixedPoseFromPocketCard(el))
-  }, [closing, folderDocked, spreadPhase, showPocketLayer, viewportPinY])
+    const cardEls = [...pocket.querySelectorAll<HTMLElement>('[data-inner-pocket-card]')]
+    if (cardEls.length < pocketLayout.length) return
+    homeScreenPosesRef.current = cardEls.map((el) => screenFixedPoseFromPocketCard(el))
+  }, [closing, folderDocked, spreadPhase, showPocketLayer, viewportPinY, pocketLayout.length])
 
   const fallbackCardSize = innerCardSize(scale)
-  const pocketCardSizes = INNER_CARDS.map((_, i) => {
+  const artUniformScale =
+    uniformArtScale && innerCardArt?.length
+      ? innerPocketUniformScaleFromArt(scale, innerCardArt)
+      : null
+  const pocketCardSizes = pocketLayout.map((_, i) => {
     const art = innerCardArt?.[i]
-    return art ? innerPocketCardSize(scale, art) : fallbackCardSize
+    if (!art) return fallbackCardSize
+    if (artUniformScale != null) {
+      return innerPocketCardSizeAtUniformScale(art, artUniformScale)
+    }
+    return innerPocketCardSize(scale, art)
   })
   const cardWidth = fallbackCardSize.width
   const cardHeight = Math.max(...pocketCardSizes.map((s) => s.height))
@@ -547,7 +570,7 @@ export default function FolderInnerCards({
   const radius = designPx(FOLDER_DESIGN.innerCardRadius, scale)
   const shadowY = designPx(FOLDER_DESIGN.innerCardShadowY, scale)
   const shadowBlur = designPx(FOLDER_DESIGN.innerCardShadowBlur, scale)
-  const pocketFanMaxDeg = Math.max(...INNER_CARDS.map((c) => c.rotate))
+  const pocketFanMaxDeg = Math.max(...pocketLayout.map((c) => c.rotate))
   const sharedPeekY = innerCardPeekYForPose(
     cardWidth,
     cardHeight,
@@ -633,7 +656,7 @@ export default function FolderInnerCards({
           className="pointer-events-none fixed inset-0 z-[55]"
           data-inner-pocket-spread-portal
         >
-        {INNER_CARDS.map((_, i) => {
+        {pocketLayout.map((_, i) => {
           const from = spreadFrom[i]
           const target = screenTargetForCard(i)
           if (!from || !target) return null
@@ -652,8 +675,8 @@ export default function FolderInnerCards({
           const useRetractTween = spreadPhase === 'retract'
 
           /** Stacking rank: dragging the top card flips it to the back of the pile. */
-          const pileRank = (i + pileShift) % INNER_CARDS.length
-          const isPileFront = pileRank === INNER_CARDS.length - 1
+          const pileRank = (i + pileShift) % pocketLayout.length
+          const isPileFront = pileRank === pocketLayout.length - 1
           /** The back card is the one a down-swipe drops back on top. */
           const isPilePrev = pileRank === 0
           const prevRising = pileDownActive && isPilePrev
@@ -663,13 +686,13 @@ export default function FolderInnerCards({
               ? -SPREAD_PROMOTE.pilePrevDropPx * (1 - pilePrevProgress)
               : 0
           const pileZ = isPileFront
-            ? 55 + INNER_CARDS.length + 10
+            ? 55 + pocketLayout.length + 10
             : prevRising
-              ? 55 + INNER_CARDS.length + 5
+              ? 55 + pocketLayout.length + 5
               : 55 + pileRank
           const isCardFocused = focusedCardIndex === i
           const isPeerObscured = pileFocusActive && !isCardFocused
-          const pileBrightness = pileStackBrightness(i, pileShift, {
+          const pileBrightness = pileStackBrightness(i, pileShift, pocketLayout.length, {
             isPileFront,
             isPrevRising: prevRising,
           })
@@ -751,12 +774,12 @@ export default function FolderInnerCards({
                           duration: SPREAD_PROMOTE.centerRotateDurationMs / 1000,
                           ease: [0.33, 0, 0.18, 1],
                           delay:
-                            (INNER_CARDS.length - 1 - i) * SPREAD_PROMOTE.centerSpinStaggerSec,
+                            (pocketLayout.length - 1 - i) * SPREAD_PROMOTE.centerSpinStaggerSec,
                         }
                       : {
                           duration: SPREAD_PROMOTE.undockDurationMs / 1000,
                           ease: [0.42, 0, 0.18, 1],
-                          delay: (INNER_CARDS.length - 1 - i) * 0.02,
+                          delay: (pocketLayout.length - 1 - i) * 0.02,
                         }
                     : useCenterSpinTween
                       ? {
@@ -822,7 +845,7 @@ export default function FolderInnerCards({
                   : undefined
             }
           >
-            {INNER_CARDS.map((card, i) => {
+            {pocketLayout.map((card, i) => {
               const pocketSize = pocketCardSizes[i]
               const usesArt = Boolean(innerCardArt?.[i])
               const cardBuryY =
@@ -835,7 +858,7 @@ export default function FolderInnerCards({
               /** The trio keeps its intro cadence; deeper cards never play it. */
               const introDelay =
                 INNER_CARD_INTRO.rotateDelayBase +
-                Math.max(0, i - INNER_DOCK_ONLY_COUNT) * INNER_CARD_INTRO.rotateStaggerSec
+                Math.max(0, i - dockOnlyCount) * INNER_CARD_INTRO.rotateStaggerSec
               /**
                * Mirrored folders present the same pose rotated 180° — pivot on the bottom-right,
                * fan to the left, base angle +90° — while the card artwork itself is never flipped.
@@ -853,13 +876,15 @@ export default function FolderInnerCards({
               /** Deeper cards sink first; the trio keeps its back-to-front tuck wave. */
               const closeStep = dockOnly
                 ? i * INNER_DOCK_REVEAL.closeStaggerSec
-                : (INNER_CARDS.length - 1 - i) * INNER_CARD_INTRO.rotateCloseStaggerSec
-              const pocketPileRank = (i + pileShift) % INNER_CARDS.length
-              const pocketPileFront = pocketPileRank === INNER_CARDS.length - 1
+                : (pocketLayout.length - 1 - i) * INNER_CARD_INTRO.rotateCloseStaggerSec
+              const pocketPileRank = (i + pileShift) % pocketLayout.length
+              const pocketPileFront = pocketPileRank === pocketLayout.length - 1
               const pocketBrightness =
                 tucked || closing
                   ? 1
-                  : pileStackBrightness(i, pileShift, { isPileFront: pocketPileFront })
+                  : pileStackBrightness(i, pileShift, pocketLayout.length, {
+                      isPileFront: pocketPileFront,
+                    })
 
               return (
                 <motion.div
