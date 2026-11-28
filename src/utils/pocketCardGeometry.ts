@@ -3,6 +3,7 @@ import {
   FOLDER_DESIGN,
   INNER_CARDS,
   SPREAD_PROMOTE,
+  type InnerPocketCardDef,
   innerCardPeekYForPose,
   innerCardPocketRestRotate,
   innerCardSize,
@@ -59,6 +60,7 @@ export function pocketCardsClusterLocal(
   folderShiftY = 0,
   /** Mirrored folder: same poses rotated 180° (bottom-right pivot, fan to the left). */
   mirrored = false,
+  cards: readonly InnerPocketCardDef[] = INNER_CARDS,
 ): PocketCardMeasure[] {
   const rect = folderEl.getBoundingClientRect()
   const scale = rect.width / FOLDER_DESIGN.width
@@ -68,7 +70,7 @@ export function pocketCardsClusterLocal(
   const pocketCenterX = rect.left + rect.width / 2
   const side = mirrored ? -1 : 1
 
-  return INNER_CARDS.map((card) => {
+  return cards.map((card) => {
     /** Peek height is mirror-symmetric, so it always uses the unmirrored angle. */
     const restRotate = innerCardPocketRestRotate(card.rotate)
     const peekY = innerCardPeekYForPose(cardWidth, cardHeight, restRotate, scale)
@@ -184,6 +186,7 @@ export function pocketScreenFixedPoses(
   pocketPinOffsetY = 0,
   folderShiftY = 0,
   mirrored = false,
+  cards: readonly InnerPocketCardDef[] = INNER_CARDS,
 ): ScreenFixedPose[] {
   return pocketCardsClusterLocal(
     folderEl,
@@ -191,6 +194,7 @@ export function pocketScreenFixedPoses(
     pocketPinOffsetY,
     folderShiftY,
     mirrored,
+    cards,
   ).map((p) => ({
     left: clusterOrigin.x + p.x - p.width / 2,
     top: clusterOrigin.y + p.y - p.height / 2,

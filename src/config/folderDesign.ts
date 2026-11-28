@@ -54,6 +54,48 @@ export const INNER_CARDS = [
   { rotate: 10, x: 28, y: 0 },
 ] as const
 
+export type InnerPocketCardDef = {
+  readonly rotate: number
+  readonly x: number
+  readonly y: number
+  readonly dockOnly?: true
+}
+
+/**
+ * Second stack folder: same pocket offsets as `INNER_CARDS` slots 2–8; rotate mix matches folder 1
+ * (-5 / -4 / CW) on the docked four so the post-dive pile feels as staggered as Alex m.
+ * Open flap still shows trio 0° / 5° / 10°.
+ */
+export const SECOND_FOLDER_INNER_CARDS: readonly InnerPocketCardDef[] = [
+  { rotate: -5, x: 3, y: 36, dockOnly: true },
+  { rotate: -4, x: 10, y: 29, dockOnly: true },
+  { rotate: 6, x: 17, y: 22, dockOnly: true },
+  { rotate: 1, x: 23, y: 15, dockOnly: true },
+  { rotate: 0, x: -8, y: 0 },
+  { rotate: 5, x: 6, y: 0 },
+  { rotate: 10, x: 20, y: 0 },
+]
+
+export function innerCardsForFolderIndex(index: number): readonly InnerPocketCardDef[] {
+  return index === 1 ? SECOND_FOLDER_INNER_CARDS : INNER_CARDS
+}
+
+export function innerPocketDockOnlyCount(cards: readonly InnerPocketCardDef[]): number {
+  return cards.filter((card) => 'dockOnly' in card).length
+}
+
+export function innerPocketTrioCount(
+  cards: readonly InnerPocketCardDef[] = INNER_CARDS,
+): number {
+  return cards.length - innerPocketDockOnlyCount(cards)
+}
+
+export function innerPocketSpreadCount(
+  cards: readonly InnerPocketCardDef[] = INNER_CARDS,
+): number {
+  return cards.length + INNER_SPREAD_EXTRA_CARD_COUNT
+}
+
 /** Deeper cards revealed only while the folder is docked. */
 export const INNER_DOCK_ONLY_COUNT = INNER_CARDS.filter((card) => 'dockOnly' in card).length
 

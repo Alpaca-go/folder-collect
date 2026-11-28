@@ -17,12 +17,16 @@ import {
 import {
   FLAP_CLOSE_SETTLE_MS,
   INNER_CARDS,
-  INNER_POCKET_CARD_COUNT,
   SPREAD_PROMOTE,
   innerCardPocketFlapStartMs,
+  innerCardsForFolderIndex,
+  innerPocketSpreadCount,
 } from '../config/folderDesign'
 import { spreadClusterOriginFromHost } from '../utils/pocketCardGeometry'
-import { FIRST_FOLDER_INNER_POCKET_ART } from '../config/folderInnerCardArt'
+import {
+  FIRST_FOLDER_INNER_POCKET_ART,
+  SECOND_FOLDER_INNER_POCKET_ART,
+} from '../config/folderInnerCardArt'
 import CabinetHomeHero from './cabinet/CabinetHomeHero'
 import BackToCabinetButton from './cabinet/BackToCabinetButton'
 
@@ -295,7 +299,9 @@ export default function ContactList({
     if (!container) return
 
     const cardEls = [...element.querySelectorAll<HTMLElement>('[data-inner-pocket-card]')]
-    if (cardEls.length < INNER_POCKET_CARD_COUNT) return
+    const contactIndex = contacts.findIndex((c) => c.id === id)
+    const pocketLayout = innerCardsForFolderIndex(contactIndex)
+    if (cardEls.length < pocketLayout.length) return
 
     const host = viewHostRef.current
     if (!host) return
@@ -305,7 +311,9 @@ export default function ContactList({
     flushSync(() => {
       setDockPinBaselineY(baselineY)
       setSpreadOrigin(spreadClusterOriginFromHost(host))
-      setSpreadLayouts(generateSpreadCardLayouts(hashFolderSeed(id)))
+      setSpreadLayouts(
+        generateSpreadCardLayouts(hashFolderSeed(id), innerPocketSpreadCount(pocketLayout)),
+      )
       setSpreadPromoteStyle('centerSpin')
       setSpreadPhase('hold')
       setFolderDocked(true)
@@ -568,7 +576,15 @@ export default function ContactList({
                 spreadRetractUndock={
                   activeId === contact.id && spreadRetractUndock
                 }
-                innerCardArt={index === 0 ? FIRST_FOLDER_INNER_POCKET_ART : undefined}
+                innerCards={innerCardsForFolderIndex(index)}
+                uniformArtScale={index === 1}
+                innerCardArt={
+                  index === 0
+                    ? FIRST_FOLDER_INNER_POCKET_ART
+                    : index === 1
+                      ? SECOND_FOLDER_INNER_POCKET_ART
+                      : undefined
+                }
                 onPileCardFocusChange={
                   activeId === contact.id ? setPileFocusScrim : undefined
                 }
