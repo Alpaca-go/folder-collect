@@ -61,8 +61,20 @@ export type InnerPocketCardDef = {
   readonly dockOnly?: true
 }
 
-/** Second stack folder: `INNER_CARDS` slots 2–8 (same fan / offsets as folder 1’s visible stack). */
-export const SECOND_FOLDER_INNER_CARDS: readonly InnerPocketCardDef[] = INNER_CARDS.slice(2)
+/**
+ * Second stack folder: same pocket offsets as `INNER_CARDS` slots 2–8; rotate mix matches folder 1
+ * (-5 / -4 / CW) on the docked four so the post-dive pile feels as staggered as Alex m.
+ * Open flap still shows trio 0° / 5° / 10°.
+ */
+export const SECOND_FOLDER_INNER_CARDS: readonly InnerPocketCardDef[] = [
+  { rotate: -5, x: 3, y: 36, dockOnly: true },
+  { rotate: -4, x: 10, y: 29, dockOnly: true },
+  { rotate: 6, x: 17, y: 22, dockOnly: true },
+  { rotate: 1, x: 23, y: 15, dockOnly: true },
+  { rotate: 0, x: -8, y: 0 },
+  { rotate: 5, x: 6, y: 0 },
+  { rotate: 10, x: 20, y: 0 },
+]
 
 export function innerCardsForFolderIndex(index: number): readonly InnerPocketCardDef[] {
   return index === 1 ? SECOND_FOLDER_INNER_CARDS : INNER_CARDS
