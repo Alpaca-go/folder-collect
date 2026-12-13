@@ -20,6 +20,16 @@ import yijiliangfang07 from '../assets/yijiliangfang-folder cards/yijiliangfang-
 import yijiliangfang08 from '../assets/yijiliangfang-folder cards/yijiliangfang-folder cards-08.png'
 import yijiliangfang09 from '../assets/yijiliangfang-folder cards/yijiliangfang-folder cards-09.png'
 
+import chudao01 from '../assets/chudao-folder cards/chudao-folder cards-01.png'
+import chudao02 from '../assets/chudao-folder cards/chudao-folder cards-02.png'
+import chudao03 from '../assets/chudao-folder cards/chudao-folder cards-03.png'
+import chudao04 from '../assets/chudao-folder cards/chudao-folder cards-04.png'
+import chudao05 from '../assets/chudao-folder cards/chudao-folder cards-05.png'
+import chudao06 from '../assets/chudao-folder cards/chudao-folder cards-06.png'
+import chudao07 from '../assets/chudao-folder cards/chudao-folder cards-07.png'
+import chudao08 from '../assets/chudao-folder cards/chudao-folder cards-08.png'
+import chudao09 from '../assets/chudao-folder cards/chudao-folder cards-09.png'
+
 export interface InnerPocketCardArt {
   src: string
   naturalWidth: number
@@ -50,6 +60,18 @@ const YIJILIANGFANG_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
   { src: yijiliangfang09, naturalWidth: 980, naturalHeight: 1302 },
 ]
 
+const CHUDAO_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
+  { src: chudao01, naturalWidth: 990, naturalHeight: 1350 },
+  { src: chudao02, naturalWidth: 990, naturalHeight: 1350 },
+  { src: chudao03, naturalWidth: 990, naturalHeight: 1350 },
+  { src: chudao04, naturalWidth: 990, naturalHeight: 1350 },
+  { src: chudao05, naturalWidth: 990, naturalHeight: 1350 },
+  { src: chudao06, naturalWidth: 1080, naturalHeight: 1350 },
+  { src: chudao07, naturalWidth: 990, naturalHeight: 1318 },
+  { src: chudao08, naturalWidth: 990, naturalHeight: 1320 },
+  { src: chudao09, naturalWidth: 990, naturalHeight: 1320 },
+]
+
 /**
  * First stack folder (`Alex m.`): pocket index 8 = top = asset -01, index 0 = back = asset -09.
  * Index-aligned with `INNER_CARDS`.
@@ -62,6 +84,12 @@ export const FIRST_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
  */
 export const SECOND_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
   [...YIJILIANGFANG_BY_ASSET_NUMBER].reverse()
+
+/**
+ * Third stack folder (`Ben`, 9 pocket cards): pocket index 8 = top = asset -01.
+ */
+export const THIRD_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
+  [...CHUDAO_BY_ASSET_NUMBER].reverse()
 
 /** Pocket placeholder sizing; art cards use {@link innerPocketUniformScaleFromArt} instead. */
 export function innerPocketCardSize(
