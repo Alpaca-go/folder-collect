@@ -61,16 +61,9 @@ export type InnerPocketCardDef = {
   readonly dockOnly?: true
 }
 
-/**
- * Second stack folder: same pocket offsets as `INNER_CARDS` slots 2–8; rotate mix matches folder 1
- * (-5 / -4 / CW) on the docked four so the post-dive pile feels as staggered as Alex m.
- * Open flap still shows trio 0° / 5° / 10°.
- */
+/** Second stack folder: nine pocket slots like folder 1; trio keeps mirrored-stack x nudge. */
 export const SECOND_FOLDER_INNER_CARDS: readonly InnerPocketCardDef[] = [
-  { rotate: -5, x: 3, y: 36, dockOnly: true },
-  { rotate: -4, x: 10, y: 29, dockOnly: true },
-  { rotate: 6, x: 17, y: 22, dockOnly: true },
-  { rotate: 1, x: 23, y: 15, dockOnly: true },
+  ...INNER_CARDS.slice(0, 6),
   { rotate: 0, x: -8, y: 0 },
   { rotate: 5, x: 6, y: 0 },
   { rotate: 10, x: 20, y: 0 },
@@ -121,6 +114,8 @@ export const INNER_CARD_INTRO = {
   rotateCloseStaggerSec: 0.07,
   /** Fade / bury tail after the slowest card starts tucking. */
   rotateCloseTailSec: 0.32,
+  /** Visible trio scale while the flap is open (1 = pocket layout size). */
+  pocketOpenScale: 1.1,
 } as const
 
 /** When the slowest pocket tuck (rotate / bury) finishes — flap may close immediately after. */
@@ -192,7 +187,7 @@ export const SPREAD_PROMOTE = {
   centerRotateDurationMs: 720,
   centerSpinStaggerSec: 0.02,
   /** Scale the cards settle at once they reach the page-center pile (1 = pocket size). */
-  centerScale: 1.42,
+  centerScale: 1.52,
   /**
    * After dock spin: how much each card keeps its pocket fan angle in the pile (0 = uniform upright).
    */

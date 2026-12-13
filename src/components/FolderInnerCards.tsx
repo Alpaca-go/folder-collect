@@ -56,8 +56,6 @@ interface FolderInnerCardsProps {
   innerCards?: readonly InnerPocketCardDef[]
   /** Art per pocket index (replaces placeholder card chrome). Length should match `innerCards`. */
   innerCardArt?: readonly InnerPocketCardArt[]
-  /** Same relative scale for every art asset (folder 2 yi ji liang fang). */
-  uniformArtScale?: boolean
   onPileCardFocusChange?: (scrim: PileFocusScrimState) => void
 }
 
@@ -211,7 +209,6 @@ export default function FolderInnerCards({
   mirrored = false,
   innerCards: innerCardsProp,
   innerCardArt,
-  uniformArtScale = false,
   onPileCardFocusChange,
 }: FolderInnerCardsProps) {
   const pocketLayout = innerCardsProp ?? INNER_CARDS
@@ -552,10 +549,9 @@ export default function FolderInnerCards({
   }, [closing, folderDocked, spreadPhase, showPocketLayer, viewportPinY, pocketLayout.length])
 
   const fallbackCardSize = innerCardSize(scale)
-  const artUniformScale =
-    uniformArtScale && innerCardArt?.length
-      ? innerPocketUniformScaleFromArt(scale, innerCardArt)
-      : null
+  const artUniformScale = innerCardArt?.length
+    ? innerPocketUniformScaleFromArt(scale, innerCardArt)
+    : null
   const pocketCardSizes = pocketLayout.map((_, i) => {
     const art = innerCardArt?.[i]
     if (!art) return fallbackCardSize
@@ -919,7 +915,7 @@ export default function FolderInnerCards({
                             y: layerY,
                             opacity: 1,
                             rotate: poseIntro,
-                            scale: 0.96,
+                            scale: INNER_CARD_INTRO.pocketOpenScale,
                             x: layerX,
                           }
                   }
@@ -944,7 +940,7 @@ export default function FolderInnerCards({
                             y: layerY,
                             opacity: 1,
                             rotate: restRotate,
-                            scale: 1,
+                            scale: INNER_CARD_INTRO.pocketOpenScale,
                             x: layerX,
                           }
                   }

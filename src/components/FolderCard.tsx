@@ -57,7 +57,6 @@ interface FolderCardProps {
   spreadRetractUndock?: boolean
   innerCardArt?: readonly InnerPocketCardArt[]
   innerCards?: readonly InnerPocketCardDef[]
-  uniformArtScale?: boolean
   onPileCardFocusChange?: (scrim: PileFocusScrimState) => void
 }
 
@@ -85,7 +84,6 @@ export default function FolderCard({
   spreadRetractUndock = false,
   innerCardArt,
   innerCards: innerCardsProp,
-  uniformArtScale = false,
   onPileCardFocusChange,
 }: FolderCardProps) {
   const pocketLayout = innerCardsProp ?? INNER_CARDS
@@ -271,7 +269,6 @@ export default function FolderCard({
           mirrored={stackFlipped}
           innerCardArt={innerCardArt}
           innerCards={pocketLayout}
-          uniformArtScale={uniformArtScale}
           onPileCardFocusChange={onPileCardFocusChange}
         />
       )}

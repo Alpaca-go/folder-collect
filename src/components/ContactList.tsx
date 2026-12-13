@@ -577,7 +577,6 @@ export default function ContactList({
                   activeId === contact.id && spreadRetractUndock
                 }
                 innerCards={innerCardsForFolderIndex(index)}
-                uniformArtScale={index === 1}
                 innerCardArt={
                   index === 0
                     ? FIRST_FOLDER_INNER_POCKET_ART

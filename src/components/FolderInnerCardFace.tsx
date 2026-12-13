@@ -13,7 +13,7 @@ export default function FolderInnerCardFace({ scale, artSrc }: FolderInnerCardFa
         src={artSrc}
         alt=""
         draggable={false}
-        className="pointer-events-none block h-full w-full select-none"
+        className="pointer-events-none block h-full w-full select-none object-contain"
         style={{ filter: innerPocketArtDropShadow(scale) }}
       />
     )

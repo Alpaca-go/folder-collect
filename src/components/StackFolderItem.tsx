@@ -37,7 +37,6 @@ interface StackFolderItemProps {
   spreadRetractUndock?: boolean
   innerCardArt?: readonly InnerPocketCardArt[]
   innerCards?: readonly InnerPocketCardDef[]
-  uniformArtScale?: boolean
   onPileCardFocusChange?: (scrim: PileFocusScrimState) => void
 }
 
@@ -69,7 +68,6 @@ export default function StackFolderItem({
   spreadRetractUndock = false,
   innerCardArt,
   innerCards,
-  uniformArtScale = false,
   onPileCardFocusChange,
 }: StackFolderItemProps) {
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -112,7 +110,6 @@ export default function StackFolderItem({
         spreadRetractUndock={spreadRetractUndock}
         innerCardArt={innerCardArt}
         innerCards={innerCards}
-        uniformArtScale={uniformArtScale}
         onPileCardFocusChange={onPileCardFocusChange}
       />
     </div>

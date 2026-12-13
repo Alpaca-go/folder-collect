@@ -17,6 +17,8 @@ import yijiliangfang04 from '../assets/yijiliangfang-folder cards/yijiliangfang-
 import yijiliangfang05 from '../assets/yijiliangfang-folder cards/yijiliangfang-folder cards-05.png'
 import yijiliangfang06 from '../assets/yijiliangfang-folder cards/yijiliangfang-folder cards-06.png'
 import yijiliangfang07 from '../assets/yijiliangfang-folder cards/yijiliangfang-folder cards-07.png'
+import yijiliangfang08 from '../assets/yijiliangfang-folder cards/yijiliangfang-folder cards-08.png'
+import yijiliangfang09 from '../assets/yijiliangfang-folder cards/yijiliangfang-folder cards-09.png'
 
 export interface InnerPocketCardArt {
   src: string
@@ -39,11 +41,13 @@ const JIUZHOU_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
 const YIJILIANGFANG_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
   { src: yijiliangfang01, naturalWidth: 990, naturalHeight: 1320 },
   { src: yijiliangfang02, naturalWidth: 977, naturalHeight: 1320 },
-  { src: yijiliangfang03, naturalWidth: 1067, naturalHeight: 1404 },
-  { src: yijiliangfang04, naturalWidth: 980, naturalHeight: 1458 },
-  { src: yijiliangfang05, naturalWidth: 980, naturalHeight: 1458 },
-  { src: yijiliangfang06, naturalWidth: 900, naturalHeight: 1517 },
-  { src: yijiliangfang07, naturalWidth: 900, naturalHeight: 1544 },
+  { src: yijiliangfang03, naturalWidth: 970, naturalHeight: 1388 },
+  { src: yijiliangfang04, naturalWidth: 1020, naturalHeight: 1342 },
+  { src: yijiliangfang05, naturalWidth: 1115, naturalHeight: 1417 },
+  { src: yijiliangfang06, naturalWidth: 1080, naturalHeight: 1338 },
+  { src: yijiliangfang07, naturalWidth: 980, naturalHeight: 1302 },
+  { src: yijiliangfang08, naturalWidth: 980, naturalHeight: 1302 },
+  { src: yijiliangfang09, naturalWidth: 980, naturalHeight: 1302 },
 ]
 
 /**
@@ -54,12 +58,12 @@ export const FIRST_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
   [...JIUZHOU_BY_ASSET_NUMBER].reverse()
 
 /**
- * Second stack folder (`Aeden p.`, 7 pocket cards): pocket index 6 = top = asset -01.
+ * Second stack folder (`Aeden p.`, 9 pocket cards): pocket index 8 = top = asset -01.
  */
 export const SECOND_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
   [...YIJILIANGFANG_BY_ASSET_NUMBER].reverse()
 
-/** Lock every card to the pocket design width (heights differ). */
+/** Pocket placeholder sizing; art cards use {@link innerPocketUniformScaleFromArt} instead. */
 export function innerPocketCardSize(
   scale: number,
   art: Pick<InnerPocketCardArt, 'naturalWidth' | 'naturalHeight'>,
