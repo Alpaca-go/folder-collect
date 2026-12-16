@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   FOLDER_DESIGN,
+  centerSpinFanForFolderIndex,
   folderHeightRatio,
   INNER_CARDS,
   innerCardPocketFlapStartMs,
@@ -269,6 +270,7 @@ export default function FolderCard({
           mirrored={stackFlipped}
           innerCardArt={innerCardArt}
           innerCards={pocketLayout}
+          centerSpinFan={centerSpinFanForFolderIndex(index)}
           onPileCardFocusChange={onPileCardFocusChange}
         />
       )}

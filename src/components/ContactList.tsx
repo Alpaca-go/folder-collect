@@ -27,6 +27,7 @@ import {
   FIRST_FOLDER_INNER_POCKET_ART,
   SECOND_FOLDER_INNER_POCKET_ART,
   THIRD_FOLDER_INNER_POCKET_ART,
+  FOURTH_FOLDER_INNER_POCKET_ART,
 } from '../config/folderInnerCardArt'
 import CabinetHomeHero from './cabinet/CabinetHomeHero'
 import BackToCabinetButton from './cabinet/BackToCabinetButton'
@@ -585,7 +586,9 @@ export default function ContactList({
                       ? SECOND_FOLDER_INNER_POCKET_ART
                       : index === 2
                         ? THIRD_FOLDER_INNER_POCKET_ART
-                        : undefined
+                        : index === 3
+                          ? FOURTH_FOLDER_INNER_POCKET_ART
+                          : undefined
                 }
                 onPileCardFocusChange={
                   activeId === contact.id ? setPileFocusScrim : undefined

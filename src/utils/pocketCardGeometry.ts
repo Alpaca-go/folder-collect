@@ -140,8 +140,9 @@ export function centerSpinSettledPoses(
   rotateDeg: number = SPREAD_PROMOTE.centerRotateDeg,
   /** Mirrored folder: the pile is the mirror image of the unmirrored one. */
   mirrored = false,
+  fan: ReadonlyArray<{ readonly x: number; readonly y: number; readonly rotate: number }> =
+    SPREAD_PROMOTE.centerSpinFan,
 ): ScreenFixedPose[] {
-  const fan = SPREAD_PROMOTE.centerSpinFan
   const side = mirrored ? -1 : 1
   const retain = SPREAD_PROMOTE.centerSpinPocketRotateRetain
   const avgUpright =

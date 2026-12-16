@@ -56,6 +56,12 @@ interface FolderInnerCardsProps {
   innerCards?: readonly InnerPocketCardDef[]
   /** Art per pocket index (replaces placeholder card chrome). Length should match `innerCards`. */
   innerCardArt?: readonly InnerPocketCardArt[]
+  /** Per-folder post-dive pile tilt slots; defaults to nine-card `centerSpinFan`. */
+  centerSpinFan?: ReadonlyArray<{
+    readonly x: number
+    readonly y: number
+    readonly rotate: number
+  }>
   onPileCardFocusChange?: (scrim: PileFocusScrimState) => void
 }
 
@@ -209,6 +215,7 @@ export default function FolderInnerCards({
   mirrored = false,
   innerCards: innerCardsProp,
   innerCardArt,
+  centerSpinFan,
   onPileCardFocusChange,
 }: FolderInnerCardsProps) {
   const pocketLayout = innerCardsProp ?? INNER_CARDS
@@ -605,6 +612,7 @@ export default function FolderInnerCards({
         portalFaceScale,
         mirrored ? -SPREAD_PROMOTE.centerRotateDeg : SPREAD_PROMOTE.centerRotateDeg,
         mirrored,
+        centerSpinFan,
       )
       return { ...fan[i], width: portalW, height: portalH }
     }

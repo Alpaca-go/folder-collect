@@ -69,8 +69,47 @@ export const SECOND_FOLDER_INNER_CARDS: readonly InnerPocketCardDef[] = [
   { rotate: 10, x: 20, y: 0 },
 ]
 
+/**
+ * Fourth stack folder (fengtangtang, mirrored): eight pocket slots — drops deepest
+ * dock-only card; fan rotates step evenly CCW↔CW so the post-dive pile is balanced.
+ */
+export const FOURTH_FOLDER_INNER_CARDS: readonly InnerPocketCardDef[] = [
+  { rotate: -6, x: -4, y: 44, dockOnly: true },
+  { rotate: -4, x: 3, y: 36, dockOnly: true },
+  { rotate: -2, x: 10, y: 29, dockOnly: true },
+  { rotate: 0, x: 17, y: 22, dockOnly: true },
+  { rotate: 2, x: 23, y: 15, dockOnly: true },
+  { rotate: 4, x: 0, y: 0 },
+  { rotate: 6, x: 14, y: 0 },
+  { rotate: 8, x: 28, y: 0 },
+]
+
+/** Post-dive center pile tilts for fengtangtang (eight cards, balanced CCW/CW). */
+export const FOURTH_FOLDER_CENTER_SPIN_FAN = [
+  { x: -5, y: -4, rotate: 5 },
+  { x: -1, y: -3, rotate: -5 },
+  { x: 4, y: -2, rotate: 5.5 },
+  { x: -3, y: -1, rotate: -5.5 },
+  { x: 3, y: -2, rotate: 5 },
+  { x: -1, y: 0, rotate: -5 },
+  { x: 5, y: 1, rotate: 5.5 },
+  { x: 1, y: 2, rotate: -5 },
+] as const
+
+export type CenterSpinFanSlot = {
+  readonly x: number
+  readonly y: number
+  readonly rotate: number
+}
+
+export function centerSpinFanForFolderIndex(index: number): readonly CenterSpinFanSlot[] {
+  return index === 3 ? FOURTH_FOLDER_CENTER_SPIN_FAN : SPREAD_PROMOTE.centerSpinFan
+}
+
 export function innerCardsForFolderIndex(index: number): readonly InnerPocketCardDef[] {
-  return index === 1 ? SECOND_FOLDER_INNER_CARDS : INNER_CARDS
+  if (index === 1) return SECOND_FOLDER_INNER_CARDS
+  if (index === 3) return FOURTH_FOLDER_INNER_CARDS
+  return INNER_CARDS
 }
 
 export function innerPocketDockOnlyCount(cards: readonly InnerPocketCardDef[]): number {
