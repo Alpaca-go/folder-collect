@@ -39,6 +39,25 @@ import fengtangtang06 from '../assets/fengtangtang-folder cards/fengtangtang-fol
 import fengtangtang07 from '../assets/fengtangtang-folder cards/fengtangtang-folder cards-07.png'
 import fengtangtang08 from '../assets/fengtangtang-folder cards/fengtangtang-folder cards-08.png'
 
+import waye01 from '../assets/waye-folder cards/waye-folder cards-01.png'
+import waye02 from '../assets/waye-folder cards/waye-folder cards-02.png'
+import waye03 from '../assets/waye-folder cards/waye-folder cards-03.png'
+import waye04 from '../assets/waye-folder cards/waye-folder cards-04.png'
+import waye05 from '../assets/waye-folder cards/waye-folder cards-05.png'
+import waye06 from '../assets/waye-folder cards/waye-folder cards-06.png'
+import waye07 from '../assets/waye-folder cards/waye-folder cards-07.png'
+import waye08 from '../assets/waye-folder cards/waye-folder cards-08.png'
+import waye09 from '../assets/waye-folder cards/waye-folder cards-09.png'
+
+import card66801 from '../assets/668-folder cards/668-folder cards-01.png'
+import card66802 from '../assets/668-folder cards/668-folder cards-02.png'
+import card66803 from '../assets/668-folder cards/668-folder cards-03.png'
+import card66804 from '../assets/668-folder cards/668-folder cards-04.png'
+import card66805 from '../assets/668-folder cards/668-folder cards-05.png'
+import card66806 from '../assets/668-folder cards/668-folder cards-06.png'
+import card66807 from '../assets/668-folder cards/668-folder cards-07.png'
+import card66808 from '../assets/668-folder cards/668-folder cards-08.png'
+
 export interface InnerPocketCardArt {
   src: string
   naturalWidth: number
@@ -92,6 +111,30 @@ const FENGTANGTANG_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
   { src: fengtangtang08, naturalWidth: 1000, naturalHeight: 1300 },
 ]
 
+/** All source PNGs are 1000 × 1500; use the actual artwork dimensions. */
+const WAYE_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
+  { src: waye01, naturalWidth: 1000, naturalHeight: 1500 },
+  { src: waye02, naturalWidth: 1000, naturalHeight: 1500 },
+  { src: waye03, naturalWidth: 1000, naturalHeight: 1500 },
+  { src: waye04, naturalWidth: 1000, naturalHeight: 1500 },
+  { src: waye05, naturalWidth: 1000, naturalHeight: 1500 },
+  { src: waye06, naturalWidth: 1000, naturalHeight: 1500 },
+  { src: waye07, naturalWidth: 1000, naturalHeight: 1500 },
+  { src: waye08, naturalWidth: 1000, naturalHeight: 1500 },
+  { src: waye09, naturalWidth: 1000, naturalHeight: 1500 },
+]
+
+const CARD_668_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
+  { src: card66801, naturalWidth: 1000, naturalHeight: 1500 },
+  { src: card66802, naturalWidth: 1000, naturalHeight: 1500 },
+  { src: card66803, naturalWidth: 1000, naturalHeight: 1500 },
+  { src: card66804, naturalWidth: 1000, naturalHeight: 1500 },
+  { src: card66805, naturalWidth: 1000, naturalHeight: 1500 },
+  { src: card66806, naturalWidth: 1000, naturalHeight: 1500 },
+  { src: card66807, naturalWidth: 1000, naturalHeight: 1500 },
+  { src: card66808, naturalWidth: 1000, naturalHeight: 1500 },
+]
+
 /**
  * First stack folder (`Alex m.`): pocket index 8 = top = asset -01, index 0 = back = asset -09.
  * Index-aligned with `INNER_CARDS`.
@@ -112,10 +155,37 @@ export const THIRD_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
   [...CHUDAO_BY_ASSET_NUMBER].reverse()
 
 /**
- * Fourth stack folder (`Cara m.`, 8 pocket cards): pocket index 7 = top = asset -01.
+ * Fourth stack folder (`Boo p.`, 8 pocket cards): pocket index 7 = top = asset -01.
  */
 export const FOURTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
   [...FENGTANGTANG_BY_ASSET_NUMBER].reverse()
+
+/**
+ * Fifth stack folder (`Cara m.`, 9 pocket cards): pocket index 8 = top = asset -01.
+ */
+export const FIFTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
+  [...WAYE_BY_ASSET_NUMBER].reverse()
+
+/**
+ * Sixth stack folder (`Diana l.`, 8 pocket cards): pocket index 7 = top = asset -01.
+ */
+export const SIXTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
+  [...CARD_668_BY_ASSET_NUMBER].reverse()
+
+const INNER_POCKET_ART_BY_FOLDER_INDEX: Record<number, readonly InnerPocketCardArt[]> = {
+  0: FIRST_FOLDER_INNER_POCKET_ART,
+  1: SECOND_FOLDER_INNER_POCKET_ART,
+  2: THIRD_FOLDER_INNER_POCKET_ART,
+  3: FOURTH_FOLDER_INNER_POCKET_ART,
+  4: FIFTH_FOLDER_INNER_POCKET_ART,
+  5: SIXTH_FOLDER_INNER_POCKET_ART,
+}
+
+export function innerPocketArtForFolderIndex(
+  index: number,
+): readonly InnerPocketCardArt[] | undefined {
+  return INNER_POCKET_ART_BY_FOLDER_INDEX[index]
+}
 
 /** Pocket placeholder sizing; art cards use {@link innerPocketUniformScaleFromArt} instead. */
 export function innerPocketCardSize(

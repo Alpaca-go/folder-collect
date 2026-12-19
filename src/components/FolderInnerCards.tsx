@@ -17,6 +17,7 @@ import {
   innerCardPocketIntroRotate,
   innerCardPocketRestRotate,
   innerCardSize,
+  innerPocketPeekScaleForCard,
 } from '../config/folderDesign'
 import type { SpreadCardLayout } from '../utils/innerCardSpread'
 import {
@@ -62,6 +63,8 @@ interface FolderInnerCardsProps {
     readonly y: number
     readonly rotate: number
   }>
+  /** Stack layer index for the per-folder open-pocket peek size. */
+  folderStackIndex?: number
   onPileCardFocusChange?: (scrim: PileFocusScrimState) => void
 }
 
@@ -106,6 +109,9 @@ function scrollPageXBounds(scroll: HTMLElement) {
   return { left: scrollRect.left, right: scrollRect.right }
 }
 
+/** Bottom corner radius of the folder artwork (45px on its 1050px-wide canvas). */
+const FOLDER_BOTTOM_CORNER_RADIUS_RATIO = 45 / 1050
+
 function usePocketClipMask(
   pocketRef: React.RefObject<HTMLDivElement | null>,
   enabled: boolean,
@@ -142,7 +148,10 @@ function usePocketClipMask(
       pocket.style.left = `${-extendLeft}px`
       pocket.style.right = `${-extendRight}px`
       pocket.style.overflow = 'hidden'
-      pocket.style.clipPath = 'none'
+      const bottomCornerRadius = folder.offsetWidth * FOLDER_BOTTOM_CORNER_RADIUS_RATIO
+      pocket.style.clipPath = pinMaskTopToPage
+        ? 'none'
+        : `inset(0px ${extendRight}px 0px ${extendLeft}px round 0 0 ${bottomCornerRadius}px ${bottomCornerRadius}px)`
       pocket.style.setProperty('--inner-pocket-folder-height', `${folder.offsetHeight}px`)
       pocket.style.setProperty('--inner-pocket-extend-left', `${extendLeft}px`)
       pocket.style.setProperty('--inner-pocket-extend-right', `${extendRight}px`)
@@ -216,9 +225,12 @@ export default function FolderInnerCards({
   innerCards: innerCardsProp,
   innerCardArt,
   centerSpinFan,
+  folderStackIndex = -1,
   onPileCardFocusChange,
 }: FolderInnerCardsProps) {
   const pocketLayout = innerCardsProp ?? INNER_CARDS
+  const pocketPeekScaleForCard = (pocketIndex: number) =>
+    INNER_CARD_INTRO.pocketOpenScale * innerPocketPeekScaleForCard(folderStackIndex, pocketIndex)
   const dockOnlyCount = innerPocketDockOnlyCount(pocketLayout)
   const pocketRef = useRef<HTMLDivElement>(null)
   const spreadWasRetractRef = useRef(false)
@@ -580,7 +592,8 @@ export default function FolderInnerCards({
     innerCardPocketRestRotate(pocketFanMaxDeg),
     scale,
   )
-  const sharedLayerY = sharedPeekY + designPx(FOLDER_DESIGN.innerCardPocketAnchorY, scale)
+  const sharedLayerY =
+    sharedPeekY + designPx(FOLDER_DESIGN.innerCardPocketAnchorY, scale)
   const sharedLayerX = designPx(FOLDER_DESIGN.innerCardPocketAnchorX, scale)
   const screenTargetForCard = (i: number): ScreenFixedPose | null => {
     const layout = spreadLayouts?.[i]
@@ -923,7 +936,7 @@ export default function FolderInnerCards({
                             y: layerY,
                             opacity: 1,
                             rotate: poseIntro,
-                            scale: INNER_CARD_INTRO.pocketOpenScale,
+                            scale: pocketPeekScaleForCard(i),
                             x: layerX,
                           }
                   }
@@ -948,7 +961,7 @@ export default function FolderInnerCards({
                             y: layerY,
                             opacity: 1,
                             rotate: restRotate,
-                            scale: INNER_CARD_INTRO.pocketOpenScale,
+                            scale: pocketPeekScaleForCard(i),
                             x: layerX,
                           }
                   }

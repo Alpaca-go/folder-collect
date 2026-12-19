@@ -71,7 +71,8 @@ export const SECOND_FOLDER_INNER_CARDS: readonly InnerPocketCardDef[] = [
 
 /**
  * Fourth stack folder (fengtangtang, mirrored): eight pocket slots — drops deepest
- * dock-only card; fan rotates step evenly CCW↔CW so the post-dive pile is balanced.
+ * dock-only card. The visible trio keeps the first folder's fan angles so all
+ * three open-pocket cards stay equally exposed.
  */
 export const FOURTH_FOLDER_INNER_CARDS: readonly InnerPocketCardDef[] = [
   { rotate: -6, x: -4, y: 44, dockOnly: true },
@@ -79,13 +80,16 @@ export const FOURTH_FOLDER_INNER_CARDS: readonly InnerPocketCardDef[] = [
   { rotate: -2, x: 10, y: 29, dockOnly: true },
   { rotate: 0, x: 17, y: 22, dockOnly: true },
   { rotate: 2, x: 23, y: 15, dockOnly: true },
-  { rotate: 4, x: 0, y: 0 },
-  { rotate: 6, x: 14, y: 0 },
-  { rotate: 8, x: 28, y: 0 },
+  { rotate: 0, x: 0, y: 0 },
+  { rotate: 5, x: 14, y: 0 },
+  { rotate: 10, x: 28, y: 0 },
 ]
 
-/** Post-dive center pile tilts for fengtangtang (eight cards, balanced CCW/CW). */
-export const FOURTH_FOLDER_CENTER_SPIN_FAN = [
+/** Sixth stack folder (668, mirrored): same eight-pocket layout as fengtangtang. */
+export const SIXTH_FOLDER_INNER_CARDS: readonly InnerPocketCardDef[] = FOURTH_FOLDER_INNER_CARDS
+
+/** Post-dive center pile tilts for eight-pocket folders (balanced CCW/CW). */
+export const EIGHT_POCKET_CENTER_SPIN_FAN = [
   { x: -5, y: -4, rotate: 5 },
   { x: -1, y: -3, rotate: -5 },
   { x: 4, y: -2, rotate: 5.5 },
@@ -96,6 +100,9 @@ export const FOURTH_FOLDER_CENTER_SPIN_FAN = [
   { x: 1, y: 2, rotate: -5 },
 ] as const
 
+/** @deprecated Use {@link EIGHT_POCKET_CENTER_SPIN_FAN}. */
+export const FOURTH_FOLDER_CENTER_SPIN_FAN = EIGHT_POCKET_CENTER_SPIN_FAN
+
 export type CenterSpinFanSlot = {
   readonly x: number
   readonly y: number
@@ -103,13 +110,47 @@ export type CenterSpinFanSlot = {
 }
 
 export function centerSpinFanForFolderIndex(index: number): readonly CenterSpinFanSlot[] {
-  return index === 3 ? FOURTH_FOLDER_CENTER_SPIN_FAN : SPREAD_PROMOTE.centerSpinFan
+  return index === 3 || index === 5 ? EIGHT_POCKET_CENTER_SPIN_FAN : SPREAD_PROMOTE.centerSpinFan
 }
 
 export function innerCardsForFolderIndex(index: number): readonly InnerPocketCardDef[] {
   if (index === 1) return SECOND_FOLDER_INNER_CARDS
   if (index === 3) return FOURTH_FOLDER_INNER_CARDS
+  if (index === 5) return SIXTH_FOLDER_INNER_CARDS
   return INNER_CARDS
+}
+
+/**
+ * Open-pocket peek pose only. This is the sole scale-down for these folders —
+ * artwork layout boxes keep their real PNG dimensions.
+ */
+const FOLDER_INNER_POCKET_PEEK_SCALE: Partial<Record<number, number>> = {
+  4: 0.9,
+  5: 0.9,
+}
+
+export function innerPocketPeekScaleForFolderIndex(index: number): number {
+  return FOLDER_INNER_POCKET_PEEK_SCALE[index] ?? 1
+}
+
+/**
+ * Per-layer height matching for the three cards that rotate out of the pocket.
+ * Relative to the folder's base peek scale; pocket indices run back → front and
+ * match the rendered heights of the first folder (Alex m.).
+ */
+const FOLDER_INNER_POCKET_PEEK_HEIGHT_FACTOR: Partial<
+  Record<number, Readonly<Record<number, number>>>
+> = {
+  1: { 6: 1.03891, 7: 1.066, 8: 1.08782 },
+  2: { 6: 0.97845, 7: 1.01018, 8: 1.04118 },
+  3: { 5: 0.88961, 6: 0.92294, 7: 0.95519 },
+  4: { 6: 0.97869, 7: 0.9998, 8: 1.02172 },
+  5: { 5: 0.97129, 6: 0.99214, 7: 1.01393 },
+}
+
+export function innerPocketPeekScaleForCard(folderIndex: number, pocketIndex: number): number {
+  const layerFactor = FOLDER_INNER_POCKET_PEEK_HEIGHT_FACTOR[folderIndex]?.[pocketIndex] ?? 1
+  return innerPocketPeekScaleForFolderIndex(folderIndex) * layerFactor
 }
 
 export function innerPocketDockOnlyCount(cards: readonly InnerPocketCardDef[]): number {

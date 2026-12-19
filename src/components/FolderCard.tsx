@@ -271,6 +271,7 @@ export default function FolderCard({
           innerCardArt={innerCardArt}
           innerCards={pocketLayout}
           centerSpinFan={centerSpinFanForFolderIndex(index)}
+          folderStackIndex={index}
           onPileCardFocusChange={onPileCardFocusChange}
         />
       )}

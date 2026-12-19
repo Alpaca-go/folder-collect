@@ -23,12 +23,7 @@ import {
   innerPocketSpreadCount,
 } from '../config/folderDesign'
 import { spreadClusterOriginFromHost } from '../utils/pocketCardGeometry'
-import {
-  FIRST_FOLDER_INNER_POCKET_ART,
-  SECOND_FOLDER_INNER_POCKET_ART,
-  THIRD_FOLDER_INNER_POCKET_ART,
-  FOURTH_FOLDER_INNER_POCKET_ART,
-} from '../config/folderInnerCardArt'
+import { innerPocketArtForFolderIndex } from '../config/folderInnerCardArt'
 import CabinetHomeHero from './cabinet/CabinetHomeHero'
 import BackToCabinetButton from './cabinet/BackToCabinetButton'
 
@@ -579,17 +574,7 @@ export default function ContactList({
                   activeId === contact.id && spreadRetractUndock
                 }
                 innerCards={innerCardsForFolderIndex(index)}
-                innerCardArt={
-                  index === 0
-                    ? FIRST_FOLDER_INNER_POCKET_ART
-                    : index === 1
-                      ? SECOND_FOLDER_INNER_POCKET_ART
-                      : index === 2
-                        ? THIRD_FOLDER_INNER_POCKET_ART
-                        : index === 3
-                          ? FOURTH_FOLDER_INNER_POCKET_ART
-                          : undefined
-                }
+                innerCardArt={innerPocketArtForFolderIndex(index)}
                 onPileCardFocusChange={
                   activeId === contact.id ? setPileFocusScrim : undefined
                 }
