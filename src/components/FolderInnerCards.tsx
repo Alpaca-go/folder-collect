@@ -30,9 +30,11 @@ import {
 import { screenFixedPoseFromPocketCard } from '../utils/measureScreenCardPins'
 import type { InnerPocketCardArt } from '../config/folderInnerCardArt'
 import {
+  innerPocketCardArtIsVideo,
   innerPocketCardSize,
   innerPocketCardSizeAtUniformScale,
   innerPocketUniformScaleFromArt,
+  innerPocketVideoFocusSize,
 } from '../config/folderInnerCardArt'
 import FolderInnerCardFace from './FolderInnerCardFace'
 
@@ -637,6 +639,7 @@ export default function FolderInnerCards({
     : typeof window !== 'undefined'
       ? { x: window.innerWidth / 2, y: window.innerHeight / 2 }
       : { x: 0, y: 0 }
+  const videoFocusSize = innerPocketVideoFocusSize()
 
   const focusEase = [0.33, 0, 0.18, 1] as const
   const focusTransition = {
@@ -682,10 +685,14 @@ export default function FolderInnerCards({
           const portalW = from.width ?? pocketSize.width
           const portalH = from.height ?? pocketSize.height
           const portalScale = portalW / pocketSize.width
-          const usesArt = Boolean(innerCardArt?.[i])
+          const cardArt = innerCardArt?.[i]
+          const usesArt = Boolean(cardArt?.src || cardArt?.videoSrc)
+          const isVideoCard = innerPocketCardArtIsVideo(cardArt)
           const portalRadius = radius * portalScale
           const portalShadowY = shadowY * portalScale
           const portalShadowBlur = shadowBlur * portalScale
+          const focusedVideoW = isVideoCard ? videoFocusSize.width : portalW
+          const focusedVideoH = isVideoCard ? videoFocusSize.height : portalH
 
           const useGatherSpring = spreadPhase === 'gather'
           const useCenterSpinTween = spreadPhase === 'centerSpin'
@@ -715,6 +722,8 @@ export default function FolderInnerCards({
           })
           const cardBrightness = isCardFocused ? 1 : pileBrightness
           const cardZ = isCardFocused ? 60 : pileFocusActive ? 51 : pileZ
+          const videoGeometryTween =
+            isVideoCard && (pileFocusGeometryTween || focusDismissAnimating)
 
           return (
             <motion.div
@@ -753,14 +762,28 @@ export default function FolderInnerCards({
                   : false
               }
               animate={{
-                left: isCardFocused ? viewportCenter.x - portalW / 2 : target.left,
-                top: isCardFocused ? viewportCenter.y - portalH / 2 : target.top,
+                ...(videoGeometryTween
+                  ? {
+                      width: isCardFocused ? focusedVideoW : portalW,
+                      height: isCardFocused ? focusedVideoH : portalH,
+                    }
+                  : {}),
+                left: isCardFocused
+                  ? viewportCenter.x -
+                    (isCardFocused && isVideoCard ? focusedVideoW : portalW) / 2
+                  : target.left,
+                top: isCardFocused
+                  ? viewportCenter.y -
+                    (isCardFocused && isVideoCard ? focusedVideoH : portalH) / 2
+                  : target.top,
                 rotate: isCardFocused ? 0 : target.rotate,
                 /** Land with a slight zoom; retract shrinks back to pocket size. */
                 scale: spreadPhase === 'retract'
                   ? 1
                   : isCardFocused
-                    ? SPREAD_PROMOTE.centerFocusScale
+                    ? isVideoCard
+                      ? 1
+                      : SPREAD_PROMOTE.centerFocusScale
                     : SPREAD_PROMOTE.centerScale,
                 opacity: prevRising ? 0.15 + 0.85 * pilePrevProgress : isPeerObscured ? 0 : 1,
                 y: pileFocusActive || isCardFocused ? 0 : pileY,
@@ -769,6 +792,9 @@ export default function FolderInnerCards({
                 spreadPhase === 'settled'
                   ? pileFocusGeometryTween
                     ? {
+                        ...(videoGeometryTween
+                          ? { width: focusTransition, height: focusTransition }
+                          : {}),
                         left: focusTransition,
                         top: focusTransition,
                         rotate: focusTransition,
@@ -816,10 +842,13 @@ export default function FolderInnerCards({
             >
               <FolderInnerCardFace
                 scale={scale * portalScale}
-                artSrc={innerCardArt?.[i]?.src}
+                art={cardArt}
+                expanded={isCardFocused && isVideoCard}
               />
               {isCardFocused ? (
-                <span className="sr-only">Card expanded — tap to close</span>
+                <span className="sr-only">
+                  {isVideoCard ? 'Video expanded — tap to close' : 'Card expanded — tap to close'}
+                </span>
               ) : null}
             </motion.div>
           )
@@ -864,7 +893,8 @@ export default function FolderInnerCards({
           >
             {pocketLayout.map((card, i) => {
               const pocketSize = pocketCardSizes[i]
-              const usesArt = Boolean(innerCardArt?.[i])
+              const cardArt = innerCardArt?.[i]
+              const usesArt = Boolean(cardArt?.src || cardArt?.videoSrc)
               const cardBuryY =
                 innerCardHiddenYForPose(pocketSize.width, pocketSize.height, introFrom, scale) +
                 designPx(
@@ -1034,7 +1064,7 @@ export default function FolderInnerCards({
                           }
                   }
                 >
-                  <FolderInnerCardFace scale={scale} artSrc={innerCardArt?.[i]?.src} />
+                  <FolderInnerCardFace scale={scale} art={cardArt} />
                 </motion.div>
               )
             })}

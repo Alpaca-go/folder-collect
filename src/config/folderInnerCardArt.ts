@@ -58,10 +58,44 @@ import card66806 from '../assets/668-folder cards/668-folder cards-06.png'
 import card66807 from '../assets/668-folder cards/668-folder cards-07.png'
 import card66808 from '../assets/668-folder cards/668-folder cards-08.png'
 
+import yinyang01 from '../assets/yinyang-folder cards/yinyang-folder cards-01.png'
+import yinyang02 from '../assets/yinyang-folder cards/yinyang-folder cards-02.png'
+import yinyang03 from '../assets/yinyang-folder cards/yinyang-folder cards-03.png'
+import yinyang04 from '../assets/yinyang-folder cards/yinyang-folder cards-04.png'
+import yinyang05 from '../assets/yinyang-folder cards/yinyang-folder cards-05.png'
+import yinyang06 from '../assets/yinyang-folder cards/yinyang-folder cards-06.png'
+import yinyang07 from '../assets/yinyang-folder cards/yinyang-folder cards-07.png'
+import yinyang08 from '../assets/yinyang-folder cards/yinyang-folder cards-08.png'
+import yinyangBrandFilm from '../assets/yinyang-folder cards/时间的滋养_引养品牌短片_30s_1080p_Demo_v04.mp4'
+
 export interface InnerPocketCardArt {
-  src: string
+  src?: string
   naturalWidth: number
   naturalHeight: number
+  /** When set, this pocket is a video card (`src` optional poster). */
+  videoSrc?: string
+}
+
+export function innerPocketCardArtIsVideo(
+  art: Pick<InnerPocketCardArt, 'videoSrc'> | undefined,
+): boolean {
+  return Boolean(art?.videoSrc)
+}
+
+/** Landscape player size when a video card is focused (px). */
+export function innerPocketVideoFocusSize(): { width: number; height: number } {
+  if (typeof window === 'undefined') {
+    return { width: 320, height: 180 }
+  }
+  const maxW = window.innerWidth * 0.92
+  const maxH = window.innerHeight * 0.72
+  let width = maxW
+  let height = (width * 9) / 16
+  if (height > maxH) {
+    height = maxH
+    width = (height * 16) / 9
+  }
+  return { width, height }
 }
 
 const JIUZHOU_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
@@ -172,6 +206,24 @@ export const FIFTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
 export const SIXTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
   [...CARD_668_BY_ASSET_NUMBER].reverse()
 
+const YINYANG_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
+  { src: yinyang01, naturalWidth: 900, naturalHeight: 1200 },
+  { src: yinyang02, naturalWidth: 900, naturalHeight: 1200 },
+  { src: yinyang03, naturalWidth: 900, naturalHeight: 1200 },
+  { src: yinyang04, naturalWidth: 900, naturalHeight: 1200 },
+  { src: yinyang05, naturalWidth: 900, naturalHeight: 1200 },
+  { src: yinyang06, naturalWidth: 900, naturalHeight: 1200 },
+  { src: yinyang07, naturalWidth: 900, naturalHeight: 1200 },
+  { src: yinyang08, naturalWidth: 900, naturalHeight: 1200 },
+  { naturalWidth: 900, naturalHeight: 1200, videoSrc: yinyangBrandFilm },
+]
+
+/**
+ * Seventh stack folder (引养 / yinyang): pocket index 8 = asset -01, index 0 = brand film.
+ */
+export const SEVENTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
+  [...YINYANG_BY_ASSET_NUMBER].reverse()
+
 const INNER_POCKET_ART_BY_FOLDER_INDEX: Record<number, readonly InnerPocketCardArt[]> = {
   0: FIRST_FOLDER_INNER_POCKET_ART,
   1: SECOND_FOLDER_INNER_POCKET_ART,
@@ -179,6 +231,7 @@ const INNER_POCKET_ART_BY_FOLDER_INDEX: Record<number, readonly InnerPocketCardA
   3: FOURTH_FOLDER_INNER_POCKET_ART,
   4: FIFTH_FOLDER_INNER_POCKET_ART,
   5: SIXTH_FOLDER_INNER_POCKET_ART,
+  6: SEVENTH_FOLDER_INNER_POCKET_ART,
 }
 
 export function innerPocketArtForFolderIndex(

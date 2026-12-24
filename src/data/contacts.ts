@@ -4,13 +4,13 @@ export interface Contact {
 }
 
 export const contacts: Contact[] = [
-  { id: '1', name: 'Alex m.' },
-  { id: '2', name: 'Aeden p.' },
-  { id: '3', name: 'Ben' },
-  { id: '4', name: 'Boo p.' },
-  { id: '5', name: 'Cara m.' },
-  { id: '6', name: 'Diana l.' },
-  { id: '7', name: 'Evan t.' },
+  { id: '1', name: '九州美学' },
+  { id: '2', name: '一剂良方' },
+  { id: '3', name: '厨道湘菜' },
+  { id: '4', name: '冯烫烫' },
+  { id: '5', name: '蛙耶' },
+  { id: '6', name: '668香辣虾' },
+  { id: '7', name: '引养黄精礼盒' },
   { id: '8', name: 'Fiona k.' },
   { id: '9', name: 'George h.' },
   { id: '10', name: 'Hannah r.' },

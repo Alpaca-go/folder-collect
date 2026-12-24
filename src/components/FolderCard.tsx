@@ -3,7 +3,9 @@ import { motion } from 'framer-motion'
 import {
   FOLDER_DESIGN,
   centerSpinFanForFolderIndex,
+  folderFontSize,
   folderHeightRatio,
+  folderLabelFontSizeDesignPx,
   INNER_CARDS,
   innerCardPocketFlapStartMs,
   innerPocketTrioCount,
@@ -234,7 +236,11 @@ export default function FolderCard({
           panelShadow={usePanelShadow ? 'default' : 'off'}
           flipped={stackFlipped}
         />
-        <FolderStackLabel name={name} flipped={stackFlipped} />
+        <FolderStackLabel
+          name={name}
+          flipped={stackFlipped}
+          fontSize={folderFontSize(folderLabelFontSizeDesignPx(index))}
+        />
       </div>
 
       {showInnerCards && (
