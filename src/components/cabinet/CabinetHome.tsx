@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import cabinetBackgroundUrl from '../../assets/cabinet-background.png'
+import cabinetBackgroundUrl from '../../assets/cabinet/cabinet-background.png'
 import CabinetBox from './CabinetBox'
 import CabinetHomeHero from './CabinetHomeHero'
 import ProfileDeckStack from './ProfileDeckStack'

@@ -1,4 +1,4 @@
-import cabinetBackgroundUrl from '../assets/cabinet-background.png'
+import cabinetBackgroundUrl from '../assets/cabinet/cabinet-background.png'
 import ContactList from './ContactList'
 
 interface PhoneFrameProps {

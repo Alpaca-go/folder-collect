@@ -6,10 +6,10 @@ import {
   type AnimationEvent,
   type CSSProperties,
 } from 'react'
-import folderBottomUrl from '../../assets/folder-bottom.png'
-import innerCard01Url from '../../assets/inner-card-01.png'
-import innerCard02Url from '../../assets/inner-card-02.png'
-import folderFaceUrl from '../../assets/folder-face.png'
+import folderBottomUrl from '../../assets/profile/folder-bottom.png'
+import innerCard01Url from '../../assets/profile/inner-card-01.png'
+import innerCard02Url from '../../assets/profile/inner-card-02.png'
+import folderFaceUrl from '../../assets/profile/folder-face.png'
 import {
   PROFILE_DECK_FOLDER_BOTTOM_ORIGIN,
   PROFILE_DECK_LAYER_ORDER,

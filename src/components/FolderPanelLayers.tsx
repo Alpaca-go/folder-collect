@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
-import folderPanelBackUrl from '../assets/folder-panel-back.png'
-import folderPanelFrontUrl from '../assets/folder-panel-front.png'
+import folderPanelBackUrl from '../assets/folder type/folder-panel-back.png'
+import folderPanelFrontUrl from '../assets/folder type/folder-panel-front.png'
 import {
   FOLDER_BACK_FLAP_OPEN_BOTTOM_INSET,
   FOLDER_PSD_DOC,
