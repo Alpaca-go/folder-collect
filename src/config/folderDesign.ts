@@ -110,12 +110,14 @@ export type CenterSpinFanSlot = {
 }
 
 export function centerSpinFanForFolderIndex(index: number): readonly CenterSpinFanSlot[] {
-  return index === 3 || index === 5 ? EIGHT_POCKET_CENTER_SPIN_FAN : SPREAD_PROMOTE.centerSpinFan
+  return index === 3 || index === 5 || index === 7 || index === 8
+    ? EIGHT_POCKET_CENTER_SPIN_FAN
+    : SPREAD_PROMOTE.centerSpinFan
 }
 
 export function innerCardsForFolderIndex(index: number): readonly InnerPocketCardDef[] {
   if (index === 1) return SECOND_FOLDER_INNER_CARDS
-  if (index === 3) return FOURTH_FOLDER_INNER_CARDS
+  if (index === 3 || index === 7 || index === 8) return FOURTH_FOLDER_INNER_CARDS
   if (index === 5) return SIXTH_FOLDER_INNER_CARDS
   return INNER_CARDS
 }
@@ -410,8 +412,8 @@ export const folderFontSize = (value: number) => `calc(100cqw * ${value / FOLDER
  * Label inset for a mirrored folder — only the panel artwork is mirrored, so the label
  * simply moves to the opposite tab and keeps reading left-to-right.
  */
-/** Portfolio folders (stack indices 0–6) use 15.5 design px labels (base + 2). */
-const FOLDER_LABEL_FONT_SIZE_PORTFOLIO_COUNT = 7
+/** Portfolio folders (stack indices 0–8) use 15.5 design px labels (base + 2). */
+const FOLDER_LABEL_FONT_SIZE_PORTFOLIO_COUNT = 9
 const FOLDER_LABEL_FONT_SIZE_PORTFOLIO_EXTRA = 2
 
 export function folderLabelFontSizeDesignPx(folderIndex: number): number {

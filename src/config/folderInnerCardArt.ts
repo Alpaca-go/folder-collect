@@ -66,7 +66,25 @@ import yinyang05 from '../assets/package/yinyang-folder cards/yinyang-folder car
 import yinyang06 from '../assets/package/yinyang-folder cards/yinyang-folder cards-06.png'
 import yinyang07 from '../assets/package/yinyang-folder cards/yinyang-folder cards-07.png'
 import yinyang08 from '../assets/package/yinyang-folder cards/yinyang-folder cards-08.png'
-import yinyangBrandFilm from '../assets/package/yinyang-folder cards/时间的滋养_引养品牌短片_30s_1080p_Demo_v04.mp4'
+import yinyangBrandFilm from '../assets/package/yinyang-folder cards/yinyang-video.mp4'
+
+import duanwu01 from '../assets/package/duanwu 2026-folder cards/duanwu 2026-folder cards-01.png'
+import duanwu02 from '../assets/package/duanwu 2026-folder cards/duanwu 2026-folder cards-02.png'
+import duanwu03 from '../assets/package/duanwu 2026-folder cards/duanwu 2026-folder cards-03.png'
+import duanwu04 from '../assets/package/duanwu 2026-folder cards/duanwu 2026-folder cards-04.png'
+import duanwu05 from '../assets/package/duanwu 2026-folder cards/duanwu 2026-folder cards-05.png'
+import duanwu06 from '../assets/package/duanwu 2026-folder cards/duanwu 2026-folder cards-06.png'
+import duanwu07 from '../assets/package/duanwu 2026-folder cards/duanwu 2026-folder cards-07.png'
+import duanwuBrandFilm from '../assets/package/duanwu 2026-folder cards/duanwu 2026-video.mp4'
+
+import hongyuanyisheng01 from '../assets/package/hongyuanyisheng-folder cards/hongyuanyisheng-folder cards-01.png'
+import hongyuanyisheng02 from '../assets/package/hongyuanyisheng-folder cards/hongyuanyisheng-folder cards-02.png'
+import hongyuanyisheng03 from '../assets/package/hongyuanyisheng-folder cards/hongyuanyisheng-folder cards-03.png'
+import hongyuanyisheng04 from '../assets/package/hongyuanyisheng-folder cards/hongyuanyisheng-folder cards-04.png'
+import hongyuanyisheng05 from '../assets/package/hongyuanyisheng-folder cards/hongyuanyisheng-folder cards-05.png'
+import hongyuanyisheng06 from '../assets/package/hongyuanyisheng-folder cards/hongyuanyisheng-folder cards-06.png'
+import hongyuanyisheng07 from '../assets/package/hongyuanyisheng-folder cards/hongyuanyisheng-folder cards-07.png'
+import hongyuanyisheng08 from '../assets/package/hongyuanyisheng-folder cards/hongyuanyisheng-folder cards-08.png'
 
 export interface InnerPocketCardArt {
   src?: string
@@ -224,6 +242,40 @@ const YINYANG_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
 export const SEVENTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
   [...YINYANG_BY_ASSET_NUMBER].reverse()
 
+const DUANWU_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
+  { src: duanwu01, naturalWidth: 900, naturalHeight: 1200 },
+  { src: duanwu02, naturalWidth: 900, naturalHeight: 1200 },
+  { src: duanwu03, naturalWidth: 900, naturalHeight: 1200 },
+  { src: duanwu04, naturalWidth: 900, naturalHeight: 1200 },
+  { src: duanwu05, naturalWidth: 900, naturalHeight: 1200 },
+  { src: duanwu06, naturalWidth: 900, naturalHeight: 1200 },
+  { src: duanwu07, naturalWidth: 900, naturalHeight: 1200 },
+  { naturalWidth: 900, naturalHeight: 1200, videoSrc: duanwuBrandFilm },
+]
+
+/**
+ * Eighth stack folder (端午礼盒2026): eight pocket slots; pocket index 7 = asset -01, index 0 = brand film.
+ */
+export const EIGHTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
+  [...DUANWU_BY_ASSET_NUMBER].reverse()
+
+const HONGYUANYISHENG_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
+  { src: hongyuanyisheng01, naturalWidth: 900, naturalHeight: 1200 },
+  { src: hongyuanyisheng02, naturalWidth: 900, naturalHeight: 1200 },
+  { src: hongyuanyisheng03, naturalWidth: 900, naturalHeight: 1200 },
+  { src: hongyuanyisheng04, naturalWidth: 900, naturalHeight: 1200 },
+  { src: hongyuanyisheng05, naturalWidth: 900, naturalHeight: 1200 },
+  { src: hongyuanyisheng06, naturalWidth: 900, naturalHeight: 1200 },
+  { src: hongyuanyisheng07, naturalWidth: 900, naturalHeight: 1200 },
+  { src: hongyuanyisheng08, naturalWidth: 900, naturalHeight: 1200 },
+]
+
+/**
+ * Ninth stack folder (弘元宜生): pocket index 7 = top = asset -01.
+ */
+export const NINTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
+  [...HONGYUANYISHENG_BY_ASSET_NUMBER].reverse()
+
 const INNER_POCKET_ART_BY_FOLDER_INDEX: Record<number, readonly InnerPocketCardArt[]> = {
   0: FIRST_FOLDER_INNER_POCKET_ART,
   1: SECOND_FOLDER_INNER_POCKET_ART,
@@ -232,6 +284,8 @@ const INNER_POCKET_ART_BY_FOLDER_INDEX: Record<number, readonly InnerPocketCardA
   4: FIFTH_FOLDER_INNER_POCKET_ART,
   5: SIXTH_FOLDER_INNER_POCKET_ART,
   6: SEVENTH_FOLDER_INNER_POCKET_ART,
+  7: EIGHTH_FOLDER_INNER_POCKET_ART,
+  8: NINTH_FOLDER_INNER_POCKET_ART,
 }
 
 export function innerPocketArtForFolderIndex(
