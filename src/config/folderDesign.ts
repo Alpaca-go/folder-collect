@@ -88,6 +88,14 @@ export const FOURTH_FOLDER_INNER_CARDS: readonly InnerPocketCardDef[] = [
 /** Sixth stack folder (668, mirrored): same eight-pocket layout as fengtangtang. */
 export const SIXTH_FOLDER_INNER_CARDS: readonly InnerPocketCardDef[] = FOURTH_FOLDER_INNER_CARDS
 
+/** Six pocket slots (three dock-only + trio), e.g. zhongqiu 2026. */
+export const SIX_FOLDER_INNER_CARDS: readonly InnerPocketCardDef[] =
+  FOURTH_FOLDER_INNER_CARDS.slice(2)
+
+/** Seven pocket slots (four dock-only + trio), e.g. yinyang zhima / laicai. */
+export const SEVEN_FOLDER_INNER_CARDS: readonly InnerPocketCardDef[] =
+  FOURTH_FOLDER_INNER_CARDS.slice(1)
+
 /** Post-dive center pile tilts for eight-pocket folders (balanced CCW/CW). */
 export const EIGHT_POCKET_CENTER_SPIN_FAN = [
   { x: -5, y: -4, rotate: 5 },
@@ -100,25 +108,36 @@ export const EIGHT_POCKET_CENTER_SPIN_FAN = [
   { x: 1, y: 2, rotate: -5 },
 ] as const
 
-/** @deprecated Use {@link EIGHT_POCKET_CENTER_SPIN_FAN}. */
-export const FOURTH_FOLDER_CENTER_SPIN_FAN = EIGHT_POCKET_CENTER_SPIN_FAN
-
 export type CenterSpinFanSlot = {
   readonly x: number
   readonly y: number
   readonly rotate: number
 }
 
+export const SIX_POCKET_CENTER_SPIN_FAN: readonly CenterSpinFanSlot[] =
+  EIGHT_POCKET_CENTER_SPIN_FAN.slice(0, 6)
+
+export const SEVEN_POCKET_CENTER_SPIN_FAN: readonly CenterSpinFanSlot[] =
+  EIGHT_POCKET_CENTER_SPIN_FAN.slice(0, 7)
+
+/** @deprecated Use {@link EIGHT_POCKET_CENTER_SPIN_FAN}. */
+export const FOURTH_FOLDER_CENTER_SPIN_FAN = EIGHT_POCKET_CENTER_SPIN_FAN
+
+const EIGHT_POCKET_FOLDER_INDICES = new Set([3, 5, 7, 8, 10, 11])
+
 export function centerSpinFanForFolderIndex(index: number): readonly CenterSpinFanSlot[] {
-  return index === 3 || index === 5 || index === 7 || index === 8
-    ? EIGHT_POCKET_CENTER_SPIN_FAN
-    : SPREAD_PROMOTE.centerSpinFan
+  if (index === 9) return SIX_POCKET_CENTER_SPIN_FAN
+  if (index === 12 || index === 13) return SEVEN_POCKET_CENTER_SPIN_FAN
+  if (EIGHT_POCKET_FOLDER_INDICES.has(index)) return EIGHT_POCKET_CENTER_SPIN_FAN
+  return SPREAD_PROMOTE.centerSpinFan
 }
 
 export function innerCardsForFolderIndex(index: number): readonly InnerPocketCardDef[] {
   if (index === 1) return SECOND_FOLDER_INNER_CARDS
-  if (index === 3 || index === 7 || index === 8) return FOURTH_FOLDER_INNER_CARDS
+  if (index === 9) return SIX_FOLDER_INNER_CARDS
+  if (EIGHT_POCKET_FOLDER_INDICES.has(index)) return FOURTH_FOLDER_INNER_CARDS
   if (index === 5) return SIXTH_FOLDER_INNER_CARDS
+  if (index === 12 || index === 13) return SEVEN_FOLDER_INNER_CARDS
   return INNER_CARDS
 }
 
@@ -412,8 +431,8 @@ export const folderFontSize = (value: number) => `calc(100cqw * ${value / FOLDER
  * Label inset for a mirrored folder — only the panel artwork is mirrored, so the label
  * simply moves to the opposite tab and keeps reading left-to-right.
  */
-/** Portfolio folders (stack indices 0–8) use 15.5 design px labels (base + 2). */
-const FOLDER_LABEL_FONT_SIZE_PORTFOLIO_COUNT = 9
+/** Portfolio folders (stack indices 0–13) use 15.5 design px labels (base + 2). */
+const FOLDER_LABEL_FONT_SIZE_PORTFOLIO_COUNT = 14
 const FOLDER_LABEL_FONT_SIZE_PORTFOLIO_EXTRA = 2
 
 export function folderLabelFontSizeDesignPx(folderIndex: number): number {

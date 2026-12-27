@@ -86,6 +86,47 @@ import hongyuanyisheng06 from '../assets/package/hongyuanyisheng-folder cards/ho
 import hongyuanyisheng07 from '../assets/package/hongyuanyisheng-folder cards/hongyuanyisheng-folder cards-07.png'
 import hongyuanyisheng08 from '../assets/package/hongyuanyisheng-folder cards/hongyuanyisheng-folder cards-08.png'
 
+import zhongqiu202601 from '../assets/package/zhongqiu 2026-folder cards/zhongqiu 2026-folder cards-01.png'
+import zhongqiu202602 from '../assets/package/zhongqiu 2026-folder cards/zhongqiu 2026-folder cards-02.png'
+import zhongqiu202603 from '../assets/package/zhongqiu 2026-folder cards/zhongqiu 2026-folder cards-03.png'
+import zhongqiu202604 from '../assets/package/zhongqiu 2026-folder cards/zhongqiu 2026-folder cards-04.png'
+import zhongqiu202605 from '../assets/package/zhongqiu 2026-folder cards/zhongqiu 2026-folder cards-05.png'
+import zhongqiu202606 from '../assets/package/zhongqiu 2026-folder cards/zhongqiu 2026-folder cards-06.png'
+
+import duanwu202501 from '../assets/package/duanwu 2025-folder cards/duanwu 2025-folder cards-01.png'
+import duanwu202502 from '../assets/package/duanwu 2025-folder cards/duanwu 2025-folder cards-02.png'
+import duanwu202503 from '../assets/package/duanwu 2025-folder cards/duanwu 2025-folder cards-03.png'
+import duanwu202504 from '../assets/package/duanwu 2025-folder cards/duanwu 2025-folder cards-04.png'
+import duanwu202505 from '../assets/package/duanwu 2025-folder cards/duanwu 2025-folder cards-05.png'
+import duanwu202506 from '../assets/package/duanwu 2025-folder cards/duanwu 2025-folder cards-06.png'
+import duanwu202507 from '../assets/package/duanwu 2025-folder cards/duanwu 2025-folder cards-07.png'
+import duanwu202508 from '../assets/package/duanwu 2025-folder cards/duanwu 2025-folder cards-08.png'
+
+import zhongqiu202501 from '../assets/package/zhongqiu 2025-folder cards/zhongqiu 2025-folder cards-01.png'
+import zhongqiu202502 from '../assets/package/zhongqiu 2025-folder cards/zhongqiu 2025-folder cards-02.png'
+import zhongqiu202503 from '../assets/package/zhongqiu 2025-folder cards/zhongqiu 2025-folder cards-03.png'
+import zhongqiu202504 from '../assets/package/zhongqiu 2025-folder cards/zhongqiu 2025-folder cards-04.png'
+import zhongqiu202505 from '../assets/package/zhongqiu 2025-folder cards/zhongqiu 2025-folder cards-05.png'
+import zhongqiu202506 from '../assets/package/zhongqiu 2025-folder cards/zhongqiu 2025-folder cards-06.png'
+import zhongqiu202507 from '../assets/package/zhongqiu 2025-folder cards/zhongqiu 2025-folder cards-07.png'
+import zhongqiu202508 from '../assets/package/zhongqiu 2025-folder cards/zhongqiu 2025-folder cards-08.png'
+
+import yinyangZhima01 from '../assets/package/yinyang zhima-folder cards/yinyang zhima-folder cards-01.png'
+import yinyangZhima02 from '../assets/package/yinyang zhima-folder cards/yinyang zhima-folder cards-02.png'
+import yinyangZhima03 from '../assets/package/yinyang zhima-folder cards/yinyang zhima-folder cards-03.png'
+import yinyangZhima04 from '../assets/package/yinyang zhima-folder cards/yinyang zhima-folder cards-04.png'
+import yinyangZhima05 from '../assets/package/yinyang zhima-folder cards/yinyang zhima-folder cards-05.png'
+import yinyangZhima06 from '../assets/package/yinyang zhima-folder cards/yinyang zhima-folder cards-06.png'
+import yinyangZhima07 from '../assets/package/yinyang zhima-folder cards/yinyang zhima-folder cards-07.png'
+
+import laicai01 from '../assets/package/laicai-folder cards/laicai-folder cards-01.png'
+import laicai02 from '../assets/package/laicai-folder cards/laicai-folder cards-02.png'
+import laicai03 from '../assets/package/laicai-folder cards/laicai-folder cards-03.png'
+import laicai04 from '../assets/package/laicai-folder cards/laicai-folder cards-04.png'
+import laicai05 from '../assets/package/laicai-folder cards/laicai-folder cards-05.png'
+import laicai06 from '../assets/package/laicai-folder cards/laicai-folder cards-06.png'
+import laicai07 from '../assets/package/laicai-folder cards/laicai-folder cards-07.png'
+
 export interface InnerPocketCardArt {
   src?: string
   naturalWidth: number
@@ -276,6 +317,79 @@ const HONGYUANYISHENG_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
 export const NINTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
   [...HONGYUANYISHENG_BY_ASSET_NUMBER].reverse()
 
+const PKG_900_1200 = { naturalWidth: 900, naturalHeight: 1200 } as const
+
+const ZHONGQIU_2026_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
+  { src: zhongqiu202601, ...PKG_900_1200 },
+  { src: zhongqiu202602, ...PKG_900_1200 },
+  { src: zhongqiu202603, ...PKG_900_1200 },
+  { src: zhongqiu202604, ...PKG_900_1200 },
+  { src: zhongqiu202605, ...PKG_900_1200 },
+  { src: zhongqiu202606, ...PKG_900_1200 },
+]
+
+/** Tenth stack folder (中秋礼盒2026): six pockets; pocket index 5 = asset -01. */
+export const TENTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
+  [...ZHONGQIU_2026_BY_ASSET_NUMBER].reverse()
+
+const DUANWU_2025_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
+  { src: duanwu202501, ...PKG_900_1200 },
+  { src: duanwu202502, ...PKG_900_1200 },
+  { src: duanwu202503, ...PKG_900_1200 },
+  { src: duanwu202504, ...PKG_900_1200 },
+  { src: duanwu202505, ...PKG_900_1200 },
+  { src: duanwu202506, ...PKG_900_1200 },
+  { src: duanwu202507, ...PKG_900_1200 },
+  { src: duanwu202508, ...PKG_900_1200 },
+]
+
+/** Eleventh stack folder (端午礼盒2025): pocket index 7 = asset -01. */
+export const ELEVENTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
+  [...DUANWU_2025_BY_ASSET_NUMBER].reverse()
+
+const ZHONGQIU_2025_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
+  { src: zhongqiu202501, ...PKG_900_1200 },
+  { src: zhongqiu202502, ...PKG_900_1200 },
+  { src: zhongqiu202503, ...PKG_900_1200 },
+  { src: zhongqiu202504, ...PKG_900_1200 },
+  { src: zhongqiu202505, ...PKG_900_1200 },
+  { src: zhongqiu202506, ...PKG_900_1200 },
+  { src: zhongqiu202507, ...PKG_900_1200 },
+  { src: zhongqiu202508, ...PKG_900_1200 },
+]
+
+/** Twelfth stack folder (中秋礼盒2025): pocket index 7 = asset -01. */
+export const TWELFTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
+  [...ZHONGQIU_2025_BY_ASSET_NUMBER].reverse()
+
+const YINYANG_ZHIMA_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
+  { src: yinyangZhima01, ...PKG_900_1200 },
+  { src: yinyangZhima02, ...PKG_900_1200 },
+  { src: yinyangZhima03, ...PKG_900_1200 },
+  { src: yinyangZhima04, ...PKG_900_1200 },
+  { src: yinyangZhima05, ...PKG_900_1200 },
+  { src: yinyangZhima06, ...PKG_900_1200 },
+  { src: yinyangZhima07, ...PKG_900_1200 },
+]
+
+/** Thirteenth stack folder (引养黑芝麻丸): seven pockets; pocket index 6 = asset -01. */
+export const THIRTEENTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
+  [...YINYANG_ZHIMA_BY_ASSET_NUMBER].reverse()
+
+const LAICAI_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
+  { src: laicai01, ...PKG_900_1200 },
+  { src: laicai02, ...PKG_900_1200 },
+  { src: laicai03, ...PKG_900_1200 },
+  { src: laicai04, ...PKG_900_1200 },
+  { src: laicai05, ...PKG_900_1200 },
+  { src: laicai06, ...PKG_900_1200 },
+  { src: laicai07, ...PKG_900_1200 },
+]
+
+/** Fourteenth stack folder (来菜): seven pockets; pocket index 6 = asset -01. */
+export const FOURTEENTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
+  [...LAICAI_BY_ASSET_NUMBER].reverse()
+
 const INNER_POCKET_ART_BY_FOLDER_INDEX: Record<number, readonly InnerPocketCardArt[]> = {
   0: FIRST_FOLDER_INNER_POCKET_ART,
   1: SECOND_FOLDER_INNER_POCKET_ART,
@@ -286,6 +400,11 @@ const INNER_POCKET_ART_BY_FOLDER_INDEX: Record<number, readonly InnerPocketCardA
   6: SEVENTH_FOLDER_INNER_POCKET_ART,
   7: EIGHTH_FOLDER_INNER_POCKET_ART,
   8: NINTH_FOLDER_INNER_POCKET_ART,
+  9: TENTH_FOLDER_INNER_POCKET_ART,
+  10: ELEVENTH_FOLDER_INNER_POCKET_ART,
+  11: TWELFTH_FOLDER_INNER_POCKET_ART,
+  12: THIRTEENTH_FOLDER_INNER_POCKET_ART,
+  13: FOURTEENTH_FOLDER_INNER_POCKET_ART,
 }
 
 export function innerPocketArtForFolderIndex(
