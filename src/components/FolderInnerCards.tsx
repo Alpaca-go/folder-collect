@@ -68,6 +68,8 @@ interface FolderInnerCardsProps {
   /** Stack layer index for the per-folder open-pocket peek size. */
   folderStackIndex?: number
   onPileCardFocusChange?: (scrim: PileFocusScrimState) => void
+  /** Page-center pile is settled: tap outside cards to retract / close (see ContactList `handleClose`). */
+  onSettledSpreadBackdropClick?: () => void
 }
 
 export type PileFocusScrimState = {
@@ -229,6 +231,7 @@ export default function FolderInnerCards({
   centerSpinFan,
   folderStackIndex = -1,
   onPileCardFocusChange,
+  onSettledSpreadBackdropClick,
 }: FolderInnerCardsProps) {
   const pocketLayout = innerCardsProp ?? INNER_CARDS
   const pocketPeekScaleForCard = (pocketIndex: number) =>
@@ -393,6 +396,11 @@ export default function FolderInnerCards({
 
   const pileInteractive = spreadPhase === 'settled' && !closing
   const pileFocusActive = focusedCardIndex !== null
+  const showSettledSpreadBackdrop =
+    spreadPhase === 'settled' &&
+    !pileFocusActive &&
+    !focusDismissAnimating &&
+    Boolean(onSettledSpreadBackdropClick)
   const pileFocusGeometryTween = pileFocusActive || focusDismissAnimating
   const pileDragActive = pileDragRef.current !== null
   const pileSettledYSpring = {
@@ -639,7 +647,7 @@ export default function FolderInnerCards({
     : typeof window !== 'undefined'
       ? { x: window.innerWidth / 2, y: window.innerHeight / 2 }
       : { x: 0, y: 0 }
-  const videoFocusSize = innerPocketVideoFocusSize()
+  const videoFocusSize = innerPocketVideoFocusSize(spreadPortalRoot)
 
   const focusEase = [0.33, 0, 0.18, 1] as const
   const focusTransition = {
@@ -650,6 +658,15 @@ export default function FolderInnerCards({
   const screenOverlay =
     showScreenLayer && spreadFrom ? (
       <>
+        {showSettledSpreadBackdrop ? (
+          <button
+            type="button"
+            aria-label="Close card spread"
+            className="fixed inset-0 z-[52] cursor-default border-0 bg-transparent p-0"
+            onClick={() => onSettledSpreadBackdropClick?.()}
+            data-inner-settled-spread-backdrop
+          />
+        ) : null}
         <motion.div
           aria-hidden={!pileFocusActive && !focusDismissAnimating}
           role="presentation"

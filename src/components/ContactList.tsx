@@ -246,6 +246,8 @@ export default function ContactList({
 
   const handleClose = () => {
     if (!activeId || closePhase || spreadPhase === 'retract') return
+    /** Let the portal focus mask dismiss the enlarged card before retracting the spread. */
+    if (pileFocusScrim.active && !pileFocusScrim.dismissing) return
 
     if (folderDocked && spreadLayouts) {
       /** Parked at page center: play the full tail instead of jumping straight to the close. */
@@ -344,6 +346,12 @@ export default function ContactList({
     ? contacts.findIndex((contact) => contact.id === focusedFolderId)
     : -1
   const isOverlayOpen = Boolean(activeId)
+  /** Docked center-spin cards paint scrim in the portal — skip the scroll-layer mask to avoid banding. */
+  const portalSpreadScrim =
+    folderDocked &&
+    spreadLayouts != null &&
+    spreadPhase != null &&
+    spreadPhase !== 'hold'
   /** Hero / title copy hides while a folder is focused; returns during stack sibling reveal. */
   const upperCopyHidden = Boolean(focusedFolderId) && closePhase !== 'revealing'
   const upperCopyRevealing = closePhase === 'revealing'
@@ -426,11 +434,12 @@ export default function ContactList({
         onPointerCancelCapture={onPointerUp}
       >
         <div
-          aria-hidden={!pileFocusScrim.active}
+          aria-hidden={!pileFocusScrim.active || portalSpreadScrim}
           className="folder-pile-focus-page-mask"
           data-purpose="pile-focus-page-mask"
           style={{
-            opacity: pileFocusScrim.active
+            opacity:
+              pileFocusScrim.active && !portalSpreadScrim
               ? pileFocusScrim.dismissing
                 ? 0
                 : SPREAD_PROMOTE.pileFocusMaskOpacity
@@ -577,6 +586,9 @@ export default function ContactList({
                 innerCardArt={innerPocketArtForFolderIndex(index)}
                 onPileCardFocusChange={
                   activeId === contact.id ? setPileFocusScrim : undefined
+                }
+                onSettledSpreadBackdropClick={
+                  activeId === contact.id ? handleClose : undefined
                 }
               />
             )

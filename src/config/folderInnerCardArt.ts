@@ -142,12 +142,16 @@ export function innerPocketCardArtIsVideo(
 }
 
 /** Landscape player size when a video card is focused (px). */
-export function innerPocketVideoFocusSize(): { width: number; height: number } {
+export function innerPocketVideoFocusSize(
+  /** View host / phone shell — keeps the player inside the same box as the portal scrim. */
+  host?: HTMLElement | null,
+): { width: number; height: number } {
   if (typeof window === 'undefined') {
     return { width: 320, height: 180 }
   }
-  const maxW = window.innerWidth * 0.92
-  const maxH = window.innerHeight * 0.72
+  const hostRect = host?.getBoundingClientRect()
+  const maxW = (hostRect?.width ?? window.innerWidth) * 0.92
+  const maxH = (hostRect?.height ?? window.innerHeight) * 0.72
   let width = maxW
   let height = (width * 9) / 16
   if (height > maxH) {

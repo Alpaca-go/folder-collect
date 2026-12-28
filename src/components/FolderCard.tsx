@@ -61,6 +61,7 @@ interface FolderCardProps {
   innerCardArt?: readonly InnerPocketCardArt[]
   innerCards?: readonly InnerPocketCardDef[]
   onPileCardFocusChange?: (scrim: PileFocusScrimState) => void
+  onSettledSpreadBackdropClick?: () => void
 }
 
 export default function FolderCard({
@@ -88,6 +89,7 @@ export default function FolderCard({
   innerCardArt,
   innerCards: innerCardsProp,
   onPileCardFocusChange,
+  onSettledSpreadBackdropClick,
 }: FolderCardProps) {
   const pocketLayout = innerCardsProp ?? INNER_CARDS
   const rootRef = useRef<HTMLDivElement>(null)
@@ -279,6 +281,7 @@ export default function FolderCard({
           centerSpinFan={centerSpinFanForFolderIndex(index)}
           folderStackIndex={index}
           onPileCardFocusChange={onPileCardFocusChange}
+          onSettledSpreadBackdropClick={onSettledSpreadBackdropClick}
         />
       )}
 

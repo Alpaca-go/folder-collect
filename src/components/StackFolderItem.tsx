@@ -38,6 +38,7 @@ interface StackFolderItemProps {
   innerCardArt?: readonly InnerPocketCardArt[]
   innerCards?: readonly InnerPocketCardDef[]
   onPileCardFocusChange?: (scrim: PileFocusScrimState) => void
+  onSettledSpreadBackdropClick?: () => void
 }
 
 export default function StackFolderItem({
@@ -69,6 +70,7 @@ export default function StackFolderItem({
   innerCardArt,
   innerCards,
   onPileCardFocusChange,
+  onSettledSpreadBackdropClick,
 }: StackFolderItemProps) {
   const wrapperRef = useRef<HTMLDivElement>(null)
 
@@ -111,6 +113,7 @@ export default function StackFolderItem({
         innerCardArt={innerCardArt}
         innerCards={innerCards}
         onPileCardFocusChange={onPileCardFocusChange}
+        onSettledSpreadBackdropClick={onSettledSpreadBackdropClick}
       />
     </div>
   )
