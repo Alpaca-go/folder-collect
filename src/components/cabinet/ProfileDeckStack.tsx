@@ -10,7 +10,6 @@ import folderBottomUrl from '../../assets/profile/folder-bottom.png'
 import innerCard01Url from '../../assets/profile/inner-card-01.png'
 import innerCard02Url from '../../assets/profile/inner-card-02.png'
 import folderFaceUrl from '../../assets/profile/folder-face.png'
-import ProfileCardPrint from './ProfileCardPrint'
 import {
   PROFILE_DECK_FOLDER_BOTTOM_ORIGIN,
   PROFILE_DECK_LAYER_ORDER,
@@ -106,7 +105,7 @@ export default function ProfileDeckStack({
     }
   }, [homeIntroKey])
 
-  const finishInnerCard01Intro = (event: AnimationEvent<HTMLDivElement>) => {
+  const finishInnerCard01Intro = (event: AnimationEvent<HTMLImageElement>) => {
     if (event.target !== event.currentTarget) return
     if (event.animationName !== 'profile-deck-inner-card-01-intro-props') return
     const img = event.currentTarget
@@ -206,19 +205,22 @@ export default function ProfileDeckStack({
                   className="profile-deck-layer profile-deck-layer--tilt-minus-2 profile-deck-layer--folder-face-slot"
                   style={layerStyle}
                 >
-                  <div
+                  <img
+                    src={LAYER_SRC.folderFace}
+                    alt=""
+                    draggable={false}
                     className={`profile-deck-layer__raster profile-deck-layer--folder-face${folderFaceOpen ? ' profile-deck-layer--folder-face--open' : ''}`}
-                  >
-                    <img className="profile-deck-cover" src={LAYER_SRC.folderFace} alt="" draggable={false} />
-                    <img className="profile-deck-lining" src={folderBottomUrl} alt="" draggable={false} />
-                  </div>
+                  />
                 </div>
               )
             }
 
             return (
-              <div
+              <img
                 key={key === 'innerCard01' ? `innerCard01-${homeIntroKey}` : key}
+                src={LAYER_SRC[key]}
+                alt=""
+                draggable={false}
                 className={`profile-deck-layer${key === 'innerCard01' ? ' profile-deck-layer--inner-card-01' : ''}${LAYER_TILT_MINUS_2.has(key) ? ' profile-deck-layer--tilt-minus-2' : ''}${LAYER_TILT_MINUS_1.has(key) ? ' profile-deck-layer--tilt-minus-1' : ''}${LAYER_TILT_PLUS_1.has(key) ? ' profile-deck-layer--tilt-plus-1' : ''}${isInnerCard ? ' profile-deck-layer--inner-card' : ''}`}
                 style={layerStyle}
                 onAnimationEnd={key === 'innerCard01' ? finishInnerCard01Intro : undefined}
@@ -235,15 +237,7 @@ export default function ProfileDeckStack({
                     onUndock?.()
                   }
                 }}
-              >
-                <img
-                  className="profile-deck-layer__raster pointer-events-none"
-                  src={LAYER_SRC[key]}
-                  alt=""
-                  draggable={false}
-                />
-                {key === 'innerCard01' && <ProfileCardPrint />}
-              </div>
+              />
             )
           })}
         </div>
