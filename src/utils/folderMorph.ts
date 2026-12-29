@@ -1,7 +1,7 @@
-import { animate } from 'framer-motion'
+import { animate, cubicBezier } from 'framer-motion'
+import { FOLDER_DESIGN } from '../config/folderDesign'
 
-/** Keep in sync with `--cabinet-exit-duration` in cabinet.css */
-export const CABINET_EXIT_DURATION_MS = 480
+export const CABINET_EXIT_DURATION_MS = 600
 /** Match cabinet fade so float + gather finish together. */
 export const CABINET_EXIT_EASE = [0.22, 0, 0.15, 1] as const
 /** Move drawer pile to viewport center as one group. */
@@ -16,21 +16,14 @@ const GATHER_VIEWPORT_PAD_X = 16
 const GATHER_VIEWPORT_PAD_Y = 20
 /** Bias gathered pile downward so it clears the home hero / years line. */
 const GATHER_CENTER_OFFSET_Y = 44
-/**
- * Idle hold after gather animation has finished (not the gather duration itself).
- * Used in DrawerFolderMorphOverlay after runFolderCenterGatherProgress completes.
- */
+/** Brief pause between the group motion and the staggered motion, in both directions. */
 export const FOLDER_CENTER_HOLD_AFTER_GATHER_MS = 48
-export const FOLDER_MORPH_DURATION_MS = 2200
-/** Delay between each folder start, as a fraction of the total morph timeline. */
-export const MORPH_FOLDER_STAGGER = 0.075
-/** How long each folder takes to reach its target, as a fraction of the total timeline. */
-export const MORPH_FOLDER_ITEM_DURATION = 0.475
-/** Keep in sync with `DRAWER_FOLDER_COUNT` in drawerFolderLayout.ts */
+/** Keep the brisk initial cadence and spend the extra time on the last few landings. */
+const MORPH_FOLDER_STAGGER_MS = 40
+const MORPH_FOLDER_ITEM_MS = 200
+const MORPH_EASE_OUT_MS = 200
+/** Number of folders shared by the drawer and the list transition. */
 export const MORPH_FOLDER_COUNT = 16
-
-/** Smooth deceleration — long ease-out tail for spatial movement. */
-export const FOLDER_MORPH_EASE = [0.33, 0, 0.2, 1] as const
 
 export const DRAWER_MORPH_LAYOUT = {
   rotateX: -40,
@@ -60,10 +53,6 @@ export interface FolderLayoutSnapshot {
   liftY: number
 }
 
-export function easeInOutQuart(t: number) {
-  return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2
-}
-
 export function smoothstep(t: number) {
   const x = Math.min(1, Math.max(0, t))
   return x * x * (3 - 2 * x)
@@ -71,21 +60,6 @@ export function smoothstep(t: number) {
 
 export function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t
-}
-
-/** Layout snapshots from click-time getBoundingClientRect (matches visible drawer slots). */
-export function folderLayoutsFromRects(
-  rects: DOMRect[],
-  count: number,
-  layout: Omit<FolderLayoutSnapshot, 'left' | 'top' | 'width' | 'height'> = DRAWER_MORPH_LAYOUT,
-): FolderLayoutSnapshot[] {
-  return rects.slice(0, count).map((rect) => ({
-    left: rect.left,
-    top: rect.top,
-    width: rect.width,
-    height: rect.height,
-    ...layout,
-  }))
 }
 
 export function computeViewportGatherShift(targets: FolderLayoutSnapshot[]) {
@@ -196,7 +170,7 @@ export function lerpFolderGatherShift(
   t: number,
   sizeMult = FOLDER_CENTER_GATHER_SIZE_MULT_MAX,
 ) {
-  // `t` is already eased by runFolderCenterGatherProgress — do not ease twice.
+  // The shared timeline already applies the easing curve.
   const mul = lerp(1, sizeMult, t)
   const cx = from.left + from.width / 2 + dx * t
   const cy = from.top + from.height / 2 + dy * t
@@ -212,34 +186,15 @@ export function lerpFolderGatherShift(
   }
 }
 
-/** Timeline units — same stagger model as drawer folder pop (pull may exceed 1). */
-export function morphMaxPull(count: number) {
-  if (count <= 1) return MORPH_FOLDER_ITEM_DURATION
-  return (count - 1) * MORPH_FOLDER_STAGGER + MORPH_FOLDER_ITEM_DURATION
-}
-
-const MORPH_DURATION_REF_PULL = morphMaxPull(10)
-
-/** Bottom folder first, then upward one by one. */
-export function morphProgressForIndex(globalProgress: number, index: number, count: number) {
+/** A cubic delay spaces out later arrivals without an idle pause at the end. */
+export function morphProgressForIndex(stackMs: number, index: number, count: number) {
   const orderFromBottom = count - 1 - index
-  const start = orderFromBottom * MORPH_FOLDER_STAGGER
-  const local = Math.min(1, Math.max(0, (globalProgress - start) / MORPH_FOLDER_ITEM_DURATION))
-  return smoothstep(local)
-}
-
-/** True once every folder has visually landed in the stack morph phase. */
-export function areMorphFoldersSettled(
-  globalProgress: number,
-  count: number,
-  threshold = 0.96,
-) {
-  const maxPull = morphMaxPull(count)
-  if (globalProgress < maxPull * 0.02) return false
-  for (let index = 0; index < count; index++) {
-    if (morphProgressForIndex(globalProgress, index, count) < threshold) return false
-  }
-  return true
+  const rank = count > 1 ? orderFromBottom / (count - 1) : 1
+  const extraMs = MORPH_EASE_OUT_MS * rank ** 3
+  // Split the slowdown between a later start and a longer glide. The pose eases once.
+  const startMs = orderFromBottom * MORPH_FOLDER_STAGGER_MS + (count > 1 ? extraMs / 2 : 0)
+  const endMs = orderFromBottom * MORPH_FOLDER_STAGGER_MS + MORPH_FOLDER_ITEM_MS + extraMs
+  return Math.min(1, Math.max(0, (stackMs - startMs) / (endMs - startMs)))
 }
 
 /** Stack tab order: lower folders sit in front of the ones above. */
@@ -257,25 +212,19 @@ export function morphZIndexForIndex(index: number, _count: number, _localT: numb
   return base + stackZIndexForIndex(index)
 }
 
-/** Folders stay visible throughout morph — z-index handles stacking order. */
-export function morphFolderOpacity() {
-  return 1
-}
-
 /** Apply morph layout on overlay clones (imperative — avoids per-frame React renders). */
 export function applyMorphCloneFrame(
   cloneEl: HTMLElement,
   folderEl: HTMLElement,
   layout: FolderLayoutSnapshot,
 ) {
-  cloneEl.style.left = `${layout.left.toFixed(2)}px`
-  cloneEl.style.top = `${layout.top.toFixed(2)}px`
-  cloneEl.style.width = `${layout.width.toFixed(2)}px`
-  cloneEl.style.height = `${layout.height.toFixed(2)}px`
-  cloneEl.style.transform = 'translateZ(0)'
+  // Keep the artwork at design size. Resizing its CSS box would reflow every SVG and label.
+  const sx = layout.width / FOLDER_DESIGN.width
+  const sy = layout.height / FOLDER_DESIGN.height
+  cloneEl.style.transform = `translate3d(${layout.left}px, ${layout.top}px, 0) scale(${sx}, ${sy})`
 
-  /** Mirrored layers flip their own artwork — the clone never needs a scaleX transform. */
-  folderEl.style.transform = `translateY(${layout.liftY}%) perspective(${layout.perspective}px) rotateX(${layout.rotateX}deg) scale(${layout.scale}, ${layout.scale})`
+  // Compensate the local perspective for the outer Y scale so the projected corners still match.
+  folderEl.style.transform = `translateY(${layout.liftY}%) perspective(${layout.perspective / sy}px) rotateX(${layout.rotateX}deg) scale(${layout.scale})`
   folderEl.style.transformOrigin = `50% ${layout.transformOriginY}%`
 }
 
@@ -322,8 +271,8 @@ export function viewportCenter() {
 }
 
 export function lerpFolderLayout(from: FolderLayoutSnapshot, to: FolderLayoutSnapshot, t: number) {
-  const u = easeInOutQuart(t)
-  const originU = easeInOutQuart(Math.min(1, t * 2.2))
+  const u = smoothstep(t)
+  const originU = smoothstep(t * 2.2)
 
   const fromCx = from.left + from.width / 2
   const fromCy = from.top + from.height / 2
@@ -370,24 +319,31 @@ export function measureStackFolderTargets(count: number): FolderLayoutSnapshot[]
   return targets
 }
 
-export function runFolderCenterGatherProgress(onUpdate: (progress: number) => void) {
-  return animate(0, 1, {
-    duration: FOLDER_CENTER_GATHER_DURATION_MS / 1000,
-    ease: CABINET_EXIT_EASE,
-    onUpdate,
-  })
-}
+const gatherEase = cubicBezier(...CABINET_EXIT_EASE)
+const stackStartMs = FOLDER_CENTER_GATHER_DURATION_MS + FOLDER_CENTER_HOLD_AFTER_GATHER_MS
 
-export function runFolderMorphProgress(
-  onUpdate: (progress: number) => void,
+/** One clock drives the cabinet fade, group motion and individual folder poses. */
+export function runFolderMorph(
   count: number,
+  returning: boolean,
+  draw: (gather: number, stackMs: number, elapsedMs: number) => void,
+  onComplete: () => void,
 ) {
-  const maxPull = morphMaxPull(count)
-  const durationSec =
-    (FOLDER_MORPH_DURATION_MS / 1000) * (maxPull / MORPH_DURATION_REF_PULL)
-  return animate(0, maxPull, {
-    duration: durationSec,
-    ease: FOLDER_MORPH_EASE,
-    onUpdate,
+  const stackDurationMs = Math.max(0, count - 1) * MORPH_FOLDER_STAGGER_MS
+    + MORPH_FOLDER_ITEM_MS + MORPH_EASE_OUT_MS
+  const endMs = stackStartMs + stackDurationMs
+  const render = (ms: number) => {
+    const gather = gatherEase(Math.min(1, ms / FOLDER_CENTER_GATHER_DURATION_MS))
+    draw(gather, Math.max(0, ms - stackStartMs), Math.abs(ms - start))
+  }
+
+  const start = returning ? endMs : 0
+  const end = returning ? 0 : endMs
+  render(start)
+  return animate(start, end, {
+    duration: endMs / 1000,
+    ease: 'linear',
+    onUpdate: render,
+    onComplete,
   })
 }

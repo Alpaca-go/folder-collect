@@ -100,19 +100,6 @@ export function doorOffsetY(pull: number) {
 }
 
 /**
- * Viewport rect in door-group local coords — red-box window from cabinet opening
- * to door top; moves with the door via parent translate.
- */
-export function drawerViewportLocalRect(doorY: number) {
-  return {
-    x: 0,
-    y: CABINET_OPENING_Y - doorY,
-    width: CABINET2_VIEW.w,
-    height: Math.max(0, doorY + DOOR_GROUP_TOP_Y - CABINET_OPENING_Y),
-  }
-}
-
-/**
  * Clip inset for fixed drawer-interior raster — top at cabinet opening,
  * bottom at door lip (doorY + DOOR_GROUP_TOP_Y); shrinks as the door closes.
  */

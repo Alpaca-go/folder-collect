@@ -7,6 +7,7 @@ import {
   folderHeightRatio,
   folderLabelFontSizeDesignPx,
   INNER_CARDS,
+  INNER_CARD_INTRO,
   innerCardPocketFlapStartMs,
   innerPocketTrioCount,
   SPREAD_PROMOTE,
@@ -42,8 +43,9 @@ interface FolderCardProps {
   revealDelay?: number
   shouldSuppressActivate?: () => boolean
   onActivate: (element: HTMLElement) => void
-  /** Second tap on flap while active: dock folder shell. */
+  /** The three-card preview has finished. */
   onDockFolder?: (element: HTMLElement) => void
+  onSpinComplete: () => void
   folderDocked?: boolean
   /** centerOffsetY at dock start — pocket cards counter-translate to stay on screen. */
   dockPinBaselineY?: number | null
@@ -74,6 +76,7 @@ export default function FolderCard({
   shouldSuppressActivate,
   onActivate,
   onDockFolder,
+  onSpinComplete,
   folderDocked = false,
   dockPinBaselineY = null,
   spreadPhase = null,
@@ -100,6 +103,19 @@ export default function FolderCard({
   const isPocketClosing = mode === 'closing'
   const frontFlapOpen = mode === 'active' || flapHeldOpenForPocket
   const showInnerCards = mode === 'active' || mode === 'closing'
+
+  useEffect(() => {
+    if (mode !== 'active' || folderDocked || !onDockFolder) return
+    // A layout change can finish a card's position tween before its rotation.
+    // Count the preview from the last card's staggered rotation instead.
+    const { rotateDelayBase, rotateStaggerSec, rotateDurationSec } = INNER_CARD_INTRO
+    const lastDelay = rotateDelayBase + (innerPocketTrioCount(pocketLayout) - 1) * rotateStaggerSec
+    const previewMs = (lastDelay + rotateDurationSec) * 1000 + SPREAD_PROMOTE.previewHoldMs
+    const timer = window.setTimeout(() => {
+      if (rootRef.current) onDockFolder(rootRef.current)
+    }, previewMs)
+    return () => window.clearTimeout(timer)
+  }, [mode, folderDocked, onDockFolder, pocketLayout])
 
   useEffect(() => {
     if (mode !== 'closing') {
@@ -132,7 +148,7 @@ export default function FolderCard({
   const folderYOffsetTransition = centerYSyncUndock
     ? {
         type: 'tween' as const,
-        duration: SPREAD_PROMOTE.centerRotateDurationMs / 1000,
+        duration: SPREAD_PROMOTE.undockDurationMs / 1000,
         ease: [0.33, 0, 0.18, 1] as const,
       }
     : {
@@ -172,7 +188,7 @@ export default function FolderCard({
         y: centerYSyncUndock
           ? {
               type: 'tween',
-              duration: SPREAD_PROMOTE.centerRotateDurationMs / 1000,
+              duration: SPREAD_PROMOTE.undockDurationMs / 1000,
               ease: [0.33, 0, 0.18, 1],
             }
           : {
@@ -280,15 +296,14 @@ export default function FolderCard({
           innerCards={pocketLayout}
           centerSpinFan={centerSpinFanForFolderIndex(index)}
           folderStackIndex={index}
+          onSpinComplete={onSpinComplete}
           onPileCardFocusChange={onPileCardFocusChange}
           onSettledSpreadBackdropClick={onSettledSpreadBackdropClick}
         />
       )}
 
       <motion.div
-        className={`folder-panel-front absolute inset-0 z-20 ${
-          mode === 'active' && !folderDocked && onDockFolder ? '' : 'pointer-events-none'
-        }`}
+        className="folder-panel-front pointer-events-none absolute inset-0 z-20"
         style={{
           transformPerspective: FOLDER_PERSPECTIVE,
           transformOrigin: '50% 100%',
@@ -314,18 +329,6 @@ export default function FolderCard({
           if (!frontFlapOpen) setBackFlapClipOpen(false)
         }}
       >
-        {mode === 'active' && !folderDocked && onDockFolder && (
-          <button
-            type="button"
-            aria-label={`Dock ${name}`}
-            className="absolute inset-0 z-40 cursor-pointer border-0 bg-transparent p-0"
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.stopPropagation()
-              if (rootRef.current) onDockFolder(rootRef.current)
-            }}
-          />
-        )}
         <FolderPanelFront
           stackShadow={useStackShadow ? 'default' : 'off'}
           flipped={stackFlipped}

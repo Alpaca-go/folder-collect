@@ -196,8 +196,8 @@ export const INNER_DOCK_ONLY_COUNT = INNER_CARDS.filter((card) => 'dockOnly' in 
 /** Deeper cards sliding out of the pocket once the folder starts its dock dive. */
 export const INNER_DOCK_REVEAL = {
   delayBaseSec: 0.06,
-  delayStepSec: 0.045,
-  durationSec: 0.4,
+  delayStepSec: 0.032,
+  durationSec: 0.36,
   opacityDurationSec: 0.28,
   /** Close: deeper cards sink ahead of the trio so the tuck keeps its old length. */
   closeStaggerSec: 0.02,
@@ -281,11 +281,13 @@ export const INNER_CARD_SPREAD = {
 
 /** Spread promote: dock settle → pocket cards gather. */
 export const SPREAD_PROMOTE = {
-  /** Wait for folder dock dive before pocket cards gather/rotate to spread. */
-  folderDockSettleMs: 760,
+  /** Pause after the last preview card has turned out of the pocket. */
+  previewHoldMs: 200,
+  /** Let the pocket spring settle and the deepest cards clear the flap. */
+  folderDockSettleMs: 600,
   /** Pocket cards rotate + center on page after dock settle (deg added to each card). */
   centerRotateDeg: 90,
-  centerRotateDurationMs: 720,
+  centerRotateDurationMs: 560,
   centerSpinStaggerSec: 0.02,
   /** Scale the cards settle at once they reach the page-center pile (1 = pocket size). */
   centerScale: 1.52,

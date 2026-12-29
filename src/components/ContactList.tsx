@@ -74,11 +74,12 @@ export default function ContactList({
   showHomeHero = false,
 }: ContactListProps) {
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [listScrolled, setListScrolled] = useState(false)
   /** Drives close animation after activeId clears so scroll/taps unlock while the folder animates shut. */
   const [closingId, setClosingId] = useState<string | null>(null)
   const [centerOffsetY, setCenterOffsetY] = useState(0)
   const [closePhase, setClosePhase] = useState<ClosePhase>(null)
-  /** Second tap: dock folder while pocket cards stay fixed on screen. */
+  /** After the preview, dock the folder while keeping the cards in place. */
   const [folderDocked, setFolderDocked] = useState(false)
   const [spreadPhase, setSpreadPhase] = useState<SpreadTimelinePhase | null>(null)
   const [spreadPromoteStyle, setSpreadPromoteStyle] = useState<SpreadPromoteStyle | null>(null)
@@ -95,9 +96,7 @@ export default function ContactList({
   const closeTimersRef = useRef<ReturnType<typeof setTimeout>[]>([])
   const spreadTimersRef = useRef<ReturnType<typeof setTimeout>[]>([])
   const dockSinkRef = useRef(0)
-  const spreadPhaseRef = useRef<SpreadTimelinePhase | null>(null)
   const spreadRetractRef = useRef<(options?: SpreadRetractOptions) => void>(() => {})
-  spreadPhaseRef.current = spreadPhase
 
   const blockPageScroll = Boolean(activeId)
   const elasticEnabled = !measureOnly && !activeId && !listRevealActive
@@ -162,29 +161,12 @@ export default function ContactList({
         setSpreadRetractUndock(false)
         if (onComplete) onComplete()
         else setSpreadPhase('hold')
-      }, SPREAD_PROMOTE.centerRotateDurationMs + SPREAD_CARD_STAGGER_SPAN_MS),
+      }, SPREAD_PROMOTE.undockDurationMs + SPREAD_CARD_STAGGER_SPAN_MS),
     )
   }
 
-  /**
-   * Dock → center spin → settle. The sequence stops here on purpose: the cards stay
-   * fanned on the page center until the backdrop is tapped (see `handleClose`).
-   */
-  const scheduleSpreadPromote = () => {
-    clearSpreadTimers()
-    const settleMs = SPREAD_PROMOTE.folderDockSettleMs
-    const spinEndMs =
-      settleMs + SPREAD_PROMOTE.centerRotateDurationMs + SPREAD_CARD_STAGGER_SPAN_MS
-    spreadTimersRef.current.push(
-      window.setTimeout(() => {
-        setSpreadPhase('centerSpin')
-      }, settleMs),
-    )
-    spreadTimersRef.current.push(
-      window.setTimeout(() => {
-        setSpreadPhase('settled')
-      }, spinEndMs),
-    )
+  const handleSpinComplete = () => {
+    setSpreadPhase((phase) => phase === 'centerSpin' ? 'settled' : phase)
   }
 
   const beginStackCloseSequence = (contactId: string) => {
@@ -324,7 +306,9 @@ export default function ContactList({
       setCenterOffsetY((prev) => prev + dockSink)
     })
 
-    scheduleSpreadPromote()
+    spreadTimersRef.current.push(
+      window.setTimeout(() => setSpreadPhase('centerSpin'), SPREAD_PROMOTE.folderDockSettleMs),
+    )
   }
 
   const focusedFolderId = activeId ?? closingId
@@ -406,6 +390,9 @@ export default function ContactList({
         folderDocked ? ' folder-view--docked' : ''
       }`}
     >
+      {!hideContent && !upperCopyHidden && (
+        <BackToCabinetButton onClick={onBack} scrolled={listScrolled} />
+      )}
       <main
         ref={scrollRef}
         className={`relative h-full w-full no-scrollbar overscroll-contain pb-[var(--app-pad-bottom)] ${
@@ -428,6 +415,7 @@ export default function ContactList({
               : 'overflow-y-auto touch-none'
         }`}
         data-purpose="files-scroll-container"
+        onScroll={(event) => setListScrolled(event.currentTarget.scrollTop > 0)}
         onPointerDownCapture={onPointerDown}
         onPointerMoveCapture={onPointerMove}
         onPointerUpCapture={onPointerUp}
@@ -453,7 +441,7 @@ export default function ContactList({
           <button
             type="button"
             aria-label="Close folder"
-            className="folder-close-backdrop absolute inset-0 z-[10] cursor-default border-0 bg-transparent p-0"
+            className="folder-close-backdrop fixed inset-0 z-[10] cursor-default border-0 bg-transparent p-0"
             onClick={handleClose}
           />
         )}
@@ -469,15 +457,6 @@ export default function ContactList({
               data-purpose="title-slot"
               aria-hidden={hideContent}
             >
-              <BackToCabinetButton
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onBack()
-                }}
-                onPointerDown={(e) => e.stopPropagation()}
-                disabled={isOverlayOpen}
-                data-purpose="cabinet-back"
-              />
               <CabinetHomeHero inlinePad={false} />
             </section>
           ) : (
@@ -488,12 +467,7 @@ export default function ContactList({
               data-purpose="title-slot"
               aria-hidden={hideContent}
             >
-              <BackToCabinetButton
-                onClick={onBack}
-                disabled={isOverlayOpen}
-                className="cabinet-home-back--inline"
-              />
-              <h1 className="text-[clamp(15px,4.5vw,18px)] font-normal tracking-tight text-neutral-900 lowercase pl-1">
+              <h1 className="mt-11 text-[clamp(15px,4.5vw,18px)] font-normal tracking-tight text-neutral-900 lowercase pl-1">
                 contact files
               </h1>
             </section>
@@ -551,6 +525,7 @@ export default function ContactList({
                 shouldSuppressActivate={suppressNextClick}
                 onActivate={(el) => handleActivate(contact.id, el)}
                 onDockFolder={(el) => handleDockFolder(contact.id, el)}
+                onSpinComplete={handleSpinComplete}
                 focusAboveOverlay={activeId === contact.id && !closePhase}
                 folderDocked={folderDocked && activeId === contact.id}
                 dockPinBaselineY={

@@ -19,6 +19,7 @@ interface StackFolderItemProps {
   shouldSuppressActivate?: () => boolean
   onActivate: (element: HTMLElement) => void
   onDockFolder?: (element: HTMLElement) => void
+  onSpinComplete: () => void
   focusAboveOverlay?: boolean
   folderDocked?: boolean
   dockPinBaselineY?: number | null
@@ -52,6 +53,7 @@ export default function StackFolderItem({
   shouldSuppressActivate,
   onActivate,
   onDockFolder,
+  onSpinComplete,
   focusAboveOverlay = false,
   folderDocked = false,
   dockPinBaselineY = null,
@@ -98,6 +100,7 @@ export default function StackFolderItem({
         shouldSuppressActivate={shouldSuppressActivate}
         onActivate={onActivate}
         onDockFolder={onDockFolder}
+        onSpinComplete={onSpinComplete}
         folderDocked={folderDocked}
         dockPinBaselineY={dockPinBaselineY}
         spreadPhase={spreadPhase}

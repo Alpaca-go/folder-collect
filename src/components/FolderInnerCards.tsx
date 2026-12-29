@@ -67,6 +67,7 @@ interface FolderInnerCardsProps {
   }>
   /** Stack layer index for the per-folder open-pocket peek size. */
   folderStackIndex?: number
+  onSpinComplete: () => void
   onPileCardFocusChange?: (scrim: PileFocusScrimState) => void
   /** Page-center pile is settled: tap outside cards to retract / close (see ContactList `handleClose`). */
   onSettledSpreadBackdropClick?: () => void
@@ -230,6 +231,7 @@ export default function FolderInnerCards({
   innerCardArt,
   centerSpinFan,
   folderStackIndex = -1,
+  onSpinComplete,
   onPileCardFocusChange,
   onSettledSpreadBackdropClick,
 }: FolderInnerCardsProps) {
@@ -758,8 +760,11 @@ export default function FolderInnerCards({
                 boxShadow: usesArt
                   ? undefined
                   : placeholderCardBoxShadow(portalShadowY, portalShadowBlur),
+                // Keep a tap on a moving card from falling through to the close backdrop.
                 pointerEvents:
-                  pileInteractive && (!pileFocusActive || isCardFocused) ? 'auto' : 'none',
+                  useCenterSpinTween || (pileInteractive && (!pileFocusActive || isCardFocused))
+                    ? 'auto'
+                    : 'none',
                 touchAction: 'none',
                 filter: pileStackBrightnessFilter(cardBrightness),
               }}
@@ -767,6 +772,9 @@ export default function FolderInnerCards({
               onPointerMove={handlePilePointerMove}
               onPointerUp={(event) => finishPileDrag(event, true, i)}
               onPointerCancel={(event) => finishPileDrag(event, false, i)}
+              onAnimationComplete={
+                useCenterSpinTween && i === pocketLayout.length - 1 ? onSpinComplete : undefined
+              }
               initial={
                 useGatherSpring || useCenterSpinTween
                   ? {
@@ -831,7 +839,7 @@ export default function FolderInnerCards({
                   : useRetractTween
                     ? useCenterSpinLayout
                       ? {
-                          duration: SPREAD_PROMOTE.centerRotateDurationMs / 1000,
+                          duration: SPREAD_PROMOTE.undockDurationMs / 1000,
                           ease: [0.33, 0, 0.18, 1],
                           delay:
                             (pocketLayout.length - 1 - i) * SPREAD_PROMOTE.centerSpinStaggerSec,

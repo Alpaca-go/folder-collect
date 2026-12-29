@@ -101,6 +101,8 @@ body {
 
 .app-cabinet-backdrop {
   position: absolute;
+  max-width: 472px;
+  margin-inline: auto;
   left: 0;
   right: 0;
   top: calc(-1 * var(--app-pad-top));
@@ -205,7 +207,6 @@ body {
   --cabinet-home-artboard-w: 472;
   --ch-unit: calc(min(100vw, 472px) / var(--cabinet-home-artboard-w));
   width: calc(100% * var(--folder-files-width-scale));
-  max-width: calc(100% * var(--folder-files-width-scale));
   margin-inline: auto;
   min-height: 100%;
 }

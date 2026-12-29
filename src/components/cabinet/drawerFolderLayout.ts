@@ -1,8 +1,7 @@
 import { FOLDER_DESIGN } from '../../config/folderDesign'
-import type { Contact } from '../../data/contacts'
+import { contacts, type Contact } from '../../data/contacts'
+import { lerp, MORPH_FOLDER_COUNT, smoothstep } from '../../utils/folderMorph'
 import { DRAWER_BOTTOM } from './cabinet2Layout'
-
-export const DRAWER_FOLDER_COUNT = 16
 
 const FOLDER_ASPECT = FOLDER_DESIGN.height / FOLDER_DESIGN.width
 const DRAWER_STACK_OVERLAP_RATIO = 178 / FOLDER_DESIGN.width
@@ -17,53 +16,14 @@ const DRAWER_TOP_PAD = -6
 const DRAWER_BOTTOM_PAD = 46
 /** Extra shift toward drawer back (smaller y = up / deeper inside). */
 const STACK_VERTICAL_NUDGE = -238
-/** Per-folder dip below slot.y at rest — keeps stack shape so folders read as already inside. */
-export const DRAWER_FOLDER_POP_REST_OFFSET = 18
-/** Delay after door animation starts before folders begin popping (ms). */
-export const DRAWER_FOLDER_POP_DELAY_MS = 75
-/** Base ms for one folder's pop segment (scaled by total timeline). */
-export const DRAWER_FOLDER_POP_DURATION_MS = 380
-/** Deeper dip on close — larger travel than open rest offset. */
-export const DRAWER_FOLDER_POP_CLOSE_REST_OFFSET = 36
-/** Per-folder close timing — each folder eases independently for a smooth wave. */
-export const DRAWER_FOLDER_POP_CLOSE_STAGGER_MS = 16
-export const DRAWER_FOLDER_POP_CLOSE_ITEM_MS = 165
-/** Stagger between each folder's pop-in (timeline units). */
-export const DRAWER_FOLDER_POP_STAGGER = 0.13
-/** Duration of each individual folder's pop segment (timeline units). */
-export const DRAWER_FOLDER_POP_ITEM_DURATION = 0.3
-
-/** Max folderPull needed so every folder completes (depends on count + stagger). */
-export function drawerFolderPopMaxPull(count: number) {
-  if (count <= 1) return DRAWER_FOLDER_POP_ITEM_DURATION
-  return (count - 1) * DRAWER_FOLDER_POP_STAGGER + DRAWER_FOLDER_POP_ITEM_DURATION
-}
-
-export function drawerFolderPopTotalDurationMs(count: number) {
-  return Math.round(DRAWER_FOLDER_POP_DURATION_MS * drawerFolderPopMaxPull(count))
-}
-
-export function drawerFolderPopCloseTotalDurationMs(count: number) {
-  if (count <= 1) return DRAWER_FOLDER_POP_CLOSE_ITEM_MS
-  return (count - 1) * DRAWER_FOLDER_POP_CLOSE_STAGGER_MS + DRAWER_FOLDER_POP_CLOSE_ITEM_MS
-}
-
-function easeOutCubic(t: number) {
-  return 1 - Math.pow(1 - t, 3)
-}
-
-/** Top-first sink progress — one smooth ease-out segment per folder. */
-export function drawerFolderCloseSinkProgress(elapsedMs: number, index: number, _count: number) {
-  const start = index * DRAWER_FOLDER_POP_CLOSE_STAGGER_MS
-  const localT = Math.min(Math.max((elapsedMs - start) / DRAWER_FOLDER_POP_CLOSE_ITEM_MS, 0), 1)
-  return easeOutCubic(localT)
-}
-
-export function drawerFolderCloseY(slotY: number, sink: number) {
-  return slotY + sink * DRAWER_FOLDER_POP_CLOSE_REST_OFFSET
-}
-
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+/** The lift starts once the drawer stops, then holds at the exact morph origin. */
+const LIFT_OFFSET = 28
+const LIFT_ITEM_MS = 150
+const LIFT_STAGGER_MS = 30
+export const DRAWER_FOLDER_HOLD_MS = 120
+const SINK_OFFSET = 36
+const SINK_ITEM_MS = 165
+const SINK_STAGGER_MS = 16
 
 function drawerWidthAtDepth(t: number) {
   const backW = DRAWER_BOTTOM[3].x - DRAWER_BOTTOM[0].x
@@ -93,8 +53,8 @@ export interface DrawerFolderSlot {
 }
 
 /** Vertical stack filling drawer floor from back (top) to front (door). */
-export function layoutDrawerFolders(contacts: Contact[]): DrawerFolderSlot[] {
-  const count = Math.min(contacts.length, DRAWER_FOLDER_COUNT)
+function layoutDrawerFolders(contacts: Contact[]): DrawerFolderSlot[] {
+  const count = Math.min(contacts.length, MORPH_FOLDER_COUNT)
   if (count === 0) return []
 
   const floorBackY = DRAWER_BOTTOM[0].y
@@ -165,18 +125,19 @@ export function layoutDrawerFolders(contacts: Contact[]): DrawerFolderSlot[] {
   return slots
 }
 
-/** Staggered pop-in progress — bottom folder first, then upward. */
-export function drawerFolderPopProgress(pull: number, index: number, count: number) {
-  const orderFromBottom = count - 1 - index
-  const start = orderFromBottom * DRAWER_FOLDER_POP_STAGGER
-  return Math.min(1, Math.max(0, (pull - start) / DRAWER_FOLDER_POP_ITEM_DURATION))
-}
+/** Identical slot order and geometry for the drawer and its premeasured overlay. */
+export const DRAWER_FOLDER_SLOTS = layoutDrawerFolders(contacts)
 
-export function drawerFolderPopY(slotY: number, easedPop: number) {
-  return slotY + (1 - easedPop) * DRAWER_FOLDER_POP_REST_OFFSET
-}
+const lastSlot = DRAWER_FOLDER_SLOTS.length - 1
+export const DRAWER_FOLDER_LIFT_MS = lastSlot * LIFT_STAGGER_MS + LIFT_ITEM_MS
+export const DRAWER_FOLDER_SINK_MS = lastSlot * SINK_STAGGER_MS + SINK_ITEM_MS
 
-export function drawerFolderPopEased(progress: number) {
-  return 1 - Math.pow(1 - progress, 3)
+/** Lift from front to back. On cancellation, sink from each tab's current height. */
+export function drawerFolderY(index: number, liftMs: number, sinkMs: number) {
+  const liftStart = (lastSlot - index) * LIFT_STAGGER_MS
+  const lift = smoothstep((liftMs - liftStart) / LIFT_ITEM_MS)
+  const sink = Math.min(1, Math.max(0, (sinkMs - index * SINK_STAGGER_MS) / SINK_ITEM_MS))
+  const offset = lerp(LIFT_OFFSET * (1 - lift), SINK_OFFSET, 1 - (1 - sink) ** 3)
+  return DRAWER_FOLDER_SLOTS[index].y + offset
 }
 

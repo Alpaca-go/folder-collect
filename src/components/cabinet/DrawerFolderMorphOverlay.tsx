@@ -1,277 +1,174 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
+import type { MotionValue } from 'framer-motion'
+import { FOLDER_DESIGN } from '../../config/folderDesign'
+import { contacts } from '../../data/contacts'
 import DrawerMiniFolder from './DrawerMiniFolder'
+import { CABINET2_VIEW, DRAWER_TRAVEL_Y, folderClipRect } from './cabinet2Layout'
+import { DRAWER_FOLDER_SLOTS as drawerFolders } from './drawerFolderLayout'
 import {
-  FOLDER_CENTER_HOLD_AFTER_GATHER_MS,
-  type FolderLayoutSnapshot,
+  DRAWER_MORPH_LAYOUT,
   applyMorphCloneFrame,
-  areMorphFoldersSettled,
   computeResponsiveCenterGatherSizeMult,
   computeViewportGatherShift,
+  folderClusterBoundsAfterSizeMult,
+  lerp,
   lerpFolderGatherShift,
   lerpFolderLayout,
   measureStackFolderTargets,
-  morphFolderOpacity,
   morphProgressForIndex,
   morphZIndexForIndex,
-  runFolderCenterGatherProgress,
-  runFolderMorphProgress,
+  runFolderMorph,
   scaleFolderSnapshotFromCenter,
+  smoothstep,
   translateFolderTargets,
 } from '../../utils/folderMorph'
 
 interface DrawerFolderMorphOverlayProps {
-  fromTargets: FolderLayoutSnapshot[]
-  names: string[]
-  stackMeasureActive: boolean
-  /** Center-gather runs for the whole exit session (starts on click, no restart at phase change). */
-  gatherActive: boolean
-  /** Stack morph waits until cabinet fade has finished. */
-  stackMorphReady: boolean
+  mode: 'prepare' | 'opening' | 'returning' | 'idle'
+  cabinetOpacity: MotionValue<number>
   onComplete: () => void
 }
 
+const openClip = folderClipRect(DRAWER_TRAVEL_Y)
+const SCROLL_RETURN_MS = 700
+
+function measureEndpoints(stackCount: number) {
+  // The clip's top edge and width stay put as the door opens. Project the final
+  // slots from the same SVG coordinates as the drawer, even while it is closed.
+  const clip = document.querySelector('.drawer-folder-clip-mask-inner')?.getBoundingClientRect()
+  if (!clip?.width) return null
+  const unit = clip.width / CABINET2_VIEW.w
+  const aperture = { top: clip.top, bottom: clip.top + openClip.height * unit }
+  const drawer = drawerFolders.map(({ x, y, width, height }) => ({
+    left: clip.left + x * unit,
+    top: clip.top + y * unit,
+    width: width * unit,
+    height: height * unit,
+    ...DRAWER_MORPH_LAYOUT,
+  }))
+  const stack = measureStackFolderTargets(stackCount)
+  const scrollTop = document.querySelector('[data-purpose="files-scroll-container"]')?.scrollTop ?? 0
+  if (stack.length !== stackCount) return null
+
+  const shift = computeViewportGatherShift(drawer)
+  const scale = computeResponsiveCenterGatherSizeMult(drawer)
+  const hero = document.querySelector('.cabinet-home .cabinet-home-hero')?.getBoundingClientRect()
+  if (hero) {
+    const bounds = folderClusterBoundsAfterSizeMult(drawer, scale)
+    const minShift = hero.bottom + 14 - bounds.top
+    const maxShift = window.innerHeight - 12 - bounds.top - bounds.height
+    shift.dy = Math.min(maxShift, Math.max(minShift, shift.dy))
+  }
+  const center = translateFolderTargets(drawer, shift.dx, shift.dy).map((target) =>
+    scaleFolderSnapshotFromCenter(target, scale),
+  )
+  return { drawer, center, stack, shift, scale, unit, aperture, scrollTop }
+}
+
 export default function DrawerFolderMorphOverlay({
-  fromTargets,
-  names,
-  stackMeasureActive,
-  gatherActive,
-  stackMorphReady,
+  mode,
+  cabinetOpacity,
   onComplete,
 }: DrawerFolderMorphOverlayProps) {
-  const completeRef = useRef(onComplete)
-  const morphDoneRef = useRef(false)
-  const toTargetsRef = useRef<FolderLayoutSnapshot[] | null>(null)
-  const fromSnapshotRef = useRef(fromTargets)
-  const stackMorphReadyRef = useRef(stackMorphReady)
+  const returning = mode === 'returning'
+  const active = mode === 'opening' || returning
+  const folders = returning ? contacts : drawerFolders
+  const overlayRef = useRef<HTMLDivElement>(null)
   const cloneRefs = useRef<(HTMLDivElement | null)[]>([])
   const folderRefs = useRef<(HTMLDivElement | null)[]>([])
-  const centerProgressRef = useRef(0)
-  const stackProgressRef = useRef(0)
-  const stackMorphActiveRef = useRef(false)
-
-  completeRef.current = onComplete
-  stackMorphReadyRef.current = stackMorphReady
-
-  if (gatherActive) {
-    fromSnapshotRef.current = fromTargets
-  }
-
-  const gatherFrom = fromSnapshotRef.current
-  const gatherShift = useMemo(
-    () => computeViewportGatherShift(gatherFrom),
-    [gatherFrom],
-  )
-  const gatherSizeMult = useMemo(
-    () => computeResponsiveCenterGatherSizeMult(gatherFrom),
-    [gatherFrom],
-  )
-  const centerSnapshots = useMemo(
-    () =>
-      translateFolderTargets(gatherFrom, gatherShift.dx, gatherShift.dy).map((target) =>
-        scaleFolderSnapshotFromCenter(target, gatherSizeMult),
-      ),
-    [gatherFrom, gatherShift.dx, gatherShift.dy, gatherSizeMult],
-  )
-
-  const morphLayoutRef = useRef({
-    gatherFrom,
-    gatherShift,
-    gatherSizeMult,
-    centerSnapshots,
-  })
-  morphLayoutRef.current = {
-    gatherFrom,
-    gatherShift,
-    gatherSizeMult,
-    centerSnapshots,
-  }
-
-  const applyFrame = useCallback(
-    (centerProgress: number, stackMorphActive: boolean, stackProgress: number) => {
-      centerProgressRef.current = centerProgress
-      stackProgressRef.current = stackProgress
-      stackMorphActiveRef.current = stackMorphActive
-
-      const { gatherFrom: from, gatherShift: shift, gatherSizeMult: sizeMult, centerSnapshots: centers } =
-        morphLayoutRef.current
-      const targets = toTargetsRef.current
-      const folderCount = from.length
-
-      for (let index = 0; index < folderCount; index++) {
-        const start = from[index]
-        const center = centers[index]
-        const to = targets?.[index] ?? center
-        const stackLocalT = stackMorphActive
-          ? morphProgressForIndex(stackProgress, index, folderCount)
-          : 0
-        const layout = stackMorphActive
-          ? lerpFolderLayout(center, to, stackLocalT)
-          : lerpFolderGatherShift(start, shift.dx, shift.dy, centerProgress, sizeMult)
-
-        const cloneEl = cloneRefs.current[index]
-        const folderEl = folderRefs.current[index]
-        if (!cloneEl || !folderEl) continue
-
-        applyMorphCloneFrame(cloneEl, folderEl, layout)
-      }
-    },
-    [],
-  )
+  const preparedLayout = useRef<ReturnType<typeof measureEndpoints>>(null)
 
   useLayoutEffect(() => {
-    if (!stackMeasureActive) return
+    if (mode !== 'prepare') return
+    preparedLayout.current = null
+    const stack = document.querySelector('.folder-stack-measure-root')
+    if (!stack) return
+    const prepare = () => {
+      preparedLayout.current = measureEndpoints(drawerFolders.length)
+    }
+    const observer = new ResizeObserver(prepare)
+    observer.observe(stack)
+    const stage = document.querySelector('.cabinet-raster-stage')
+    if (stage) observer.observe(stage)
+    const hero = document.querySelector('.cabinet-home .cabinet-home-hero')
+    if (hero) observer.observe(hero)
+    return () => observer.disconnect()
+  }, [mode])
 
-    let cancelled = false
-    let attempts = 0
-
-    const commitTargets = (targets: FolderLayoutSnapshot[]) => {
-      toTargetsRef.current = targets
-      applyFrame(
-        centerProgressRef.current,
-        stackMorphActiveRef.current,
-        stackProgressRef.current,
-      )
+  useLayoutEffect(() => {
+    if (!active) return
+    const overlay = overlayRef.current
+    const hero = document.querySelector<HTMLElement>('.cabinet-home .cabinet-home-hero')
+    // Returning needs the live scroll position. Opening normally has no layout reads.
+    let layout = (returning ? null : preparedLayout.current) ?? measureEndpoints(folders.length)
+    if (!overlay || !layout) {
+      // Always allow navigation if a layout is unavailable during a resize.
+      cabinetOpacity.set(returning ? 1 : 0)
+      onComplete()
+      return
     }
 
     const measure = () => {
-      if (cancelled) return
-      const targets = measureStackFolderTargets(fromTargets.length)
-      if (targets.length === fromTargets.length) {
-        commitTargets(targets)
-        return
+      if (hero) hero.style.removeProperty('translate')
+      layout = measureEndpoints(folders.length) ?? layout
+    }
+    window.addEventListener('resize', measure)
+
+    const draw = (gather: number, stackMs: number, elapsedMs: number) => {
+      if (!layout) return
+      const { drawer, center, stack, shift, scale, unit, aperture, scrollTop } = layout
+      // Recover the captured scroll offset during the collapse, without jumping the live list.
+      const rewind = smoothstep(elapsedMs / SCROLL_RETURN_MS)
+      const offsetY = scrollTop * rewind
+      if (hero && scrollTop) hero.style.translate = `0 ${offsetY - scrollTop}px`
+      cabinetOpacity.set(1 - gather)
+      // The door still occludes the stack through the first quarter of its lift.
+      const clip = 1 - smoothstep((gather - 0.25) / 0.75)
+      const top = aperture.top * clip
+      const bottom = (window.innerHeight - aperture.bottom) * clip
+      overlay.style.clipPath = gather === 1 ? 'none' : `inset(${top}px 0 ${bottom}px 0)`
+
+      for (let i = 0; i < stack.length; i++) {
+        const clone = cloneRefs.current[i]
+        const folder = folderRefs.current[i]
+        if (!clone || !folder) continue
+        const slot = offsetY ? { ...stack[i], top: stack[i].top + offsetY } : stack[i]
+        // List-only folders leave through the bottom as the drawer stack gathers.
+        if (i >= drawer.length) {
+          clone.style.opacity = String(1 - rewind)
+          applyMorphCloneFrame(clone, folder, slot)
+          continue
+        }
+        const pose = stackMs > 0
+          ? lerpFolderLayout(center[i], slot, morphProgressForIndex(stackMs, i, drawer.length))
+          : lerpFolderGatherShift(drawer[i], shift.dx, shift.dy, gather, scale)
+        // The drawer's perspective is in SVG units. Blend to screen units as the stack lifts.
+        if (gather < 1) pose.perspective *= lerp(unit, 1, gather)
+        applyMorphCloneFrame(clone, folder, pose)
       }
-
-      attempts += 1
-      if (attempts < 60) {
-        requestAnimationFrame(measure)
-      }
     }
 
-    requestAnimationFrame(() => {
-      requestAnimationFrame(measure)
-    })
+    const animation = runFolderMorph(drawerFolders.length, returning, draw, onComplete)
     return () => {
-      cancelled = true
+      animation.stop()
+      if (hero) hero.style.removeProperty('translate')
+      window.removeEventListener('resize', measure)
     }
-  }, [fromTargets.length, stackMeasureActive, applyFrame])
+  }, [active, returning, cabinetOpacity, folders, onComplete])
 
-  useLayoutEffect(() => {
-    applyFrame(0, false, 0)
-  }, [gatherFrom, applyFrame])
-
-  useEffect(() => {
-    if (!gatherActive) return
-
-    morphDoneRef.current = false
-    stackMorphActiveRef.current = false
-    centerProgressRef.current = 0
-    stackProgressRef.current = 0
-    applyFrame(0, false, 0)
-
-    let cancelled = false
-    let centerControl: ReturnType<typeof runFolderCenterGatherProgress> | null = null
-    let stackControl: ReturnType<typeof runFolderMorphProgress> | null = null
-    let pauseTimer = 0
-    let waitFrame = 0
-    let stackScheduled = false
-    const folderCount = fromTargets.length
-
-    const finishMorph = () => {
-      if (morphDoneRef.current) return
-      morphDoneRef.current = true
-      centerControl?.stop()
-      stackControl?.stop()
-      window.clearTimeout(pauseTimer)
-      cancelAnimationFrame(waitFrame)
-      completeRef.current()
-    }
-
-    const waitForStackTargets = () =>
-      new Promise<void>((resolve) => {
-        const poll = () => {
-          if (cancelled || morphDoneRef.current) return
-          if (toTargetsRef.current) {
-            resolve()
-            return
-          }
-          waitFrame = requestAnimationFrame(poll)
-        }
-        poll()
-      })
-
-    const waitForStackMorphReady = () =>
-      new Promise<void>((resolve) => {
-        const poll = () => {
-          if (cancelled || morphDoneRef.current) return
-          if (stackMorphReadyRef.current) {
-            resolve()
-            return
-          }
-          waitFrame = requestAnimationFrame(poll)
-        }
-        poll()
-      })
-
-    const waitForCenterHold = () =>
-      new Promise<void>((resolve) => {
-        pauseTimer = window.setTimeout(() => resolve(), FOLDER_CENTER_HOLD_AFTER_GATHER_MS)
-      })
-
-    const startStackMorph = () => {
-      if (cancelled || morphDoneRef.current || stackScheduled) return
-      stackScheduled = true
-      stackMorphActiveRef.current = true
-
-      stackControl = runFolderMorphProgress((value) => {
-        applyFrame(1, true, value)
-        if (areMorphFoldersSettled(value, folderCount)) {
-          finishMorph()
-        }
-      }, folderCount)
-      stackControl.then(() => {
-        if (!morphDoneRef.current) finishMorph()
-      })
-    }
-
-    centerControl = runFolderCenterGatherProgress((progress) => {
-      applyFrame(progress, false, 0)
-    })
-    centerControl.then(() => {
-      if (morphDoneRef.current || cancelled) return
-      void Promise.all([
-        waitForCenterHold(),
-        waitForStackTargets(),
-        waitForStackMorphReady(),
-      ]).then(() => {
-        if (!cancelled && !morphDoneRef.current) startStackMorph()
-      })
-    })
-
-    return () => {
-      cancelled = true
-      centerControl?.stop()
-      stackControl?.stop()
-      window.clearTimeout(pauseTimer)
-      cancelAnimationFrame(waitFrame)
-    }
-  }, [gatherActive, fromTargets, applyFrame])
-
-  const folderCount = fromTargets.length
-
-  return (
-    <div className="drawer-folder-morph-overlay" aria-hidden="true">
-      {gatherFrom.map((from, index) => (
+  const clones = useMemo(
+    () =>
+      folders.map(({ id, name }, index) => (
         <div
-          key={names[index]}
+          key={id}
           ref={(el) => {
             cloneRefs.current[index] = el
           }}
           className="drawer-folder-morph-clone"
           style={{
-            width: from.width,
-            height: from.height,
-            zIndex: morphZIndexForIndex(index, folderCount, 0),
-            opacity: morphFolderOpacity(),
+            width: FOLDER_DESIGN.width,
+            height: FOLDER_DESIGN.height,
+            zIndex: morphZIndexForIndex(index, folders.length, 0),
           }}
         >
           <DrawerMiniFolder
@@ -279,18 +176,25 @@ export default function DrawerFolderMorphOverlay({
             folderRootRef={(el) => {
               folderRefs.current[index] = el
             }}
-            name={names[index]}
+            name={name}
             index={index}
-            width={from.width}
-            rotateX={from.rotateX}
-            scale={from.scale}
-            perspective={from.perspective}
-            transformOriginY={from.transformOriginY}
-            liftY={from.liftY}
-            isLast={index === folderCount - 1}
+            width={FOLDER_DESIGN.width}
+            {...DRAWER_MORPH_LAYOUT}
+            isLast={index === folders.length - 1}
           />
         </div>
-      ))}
+      )),
+    [folders],
+  )
+
+  return (
+    <div
+      ref={overlayRef}
+      className="drawer-folder-morph-overlay"
+      data-active={active || undefined}
+      aria-hidden="true"
+    >
+      {clones}
     </div>
   )
 }

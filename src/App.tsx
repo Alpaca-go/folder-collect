@@ -1,143 +1,76 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useMotionValue } from 'framer-motion'
 import PhoneFrame from './components/PhoneFrame'
 import CabinetHome from './components/cabinet/CabinetHome'
 import DrawerFolderMorphOverlay from './components/cabinet/DrawerFolderMorphOverlay'
 import { contacts } from './data/contacts'
-import {
-  folderLayoutsFromRects,
-  MORPH_FOLDER_COUNT,
-  type FolderLayoutSnapshot,
-} from './utils/folderMorph'
+import { MORPH_FOLDER_COUNT } from './utils/folderMorph'
 
-type FolderExitPhase = 'cabinet-exit' | 'morph'
-
-interface FolderExitSession {
-  names: string[]
-  phase: FolderExitPhase
-  fromTargets: FolderLayoutSnapshot[]
-}
+type ViewPhase = 'home' | 'opening' | 'files' | 'returning' | 'closing'
 
 const TAIL_REVEAL_INTERVAL_MS = 14
 const TAIL_REVEAL_BATCH = 2
 
 export default function App() {
-  const [inFilesView, setInFilesView] = useState(false)
-  const [folderExit, setFolderExit] = useState<FolderExitSession | null>(null)
+  const [phase, setPhase] = useState<ViewPhase>('home')
   const [listRevealCount, setListRevealCount] = useState<number | null>(null)
-  const [showStackHomeHero, setShowStackHomeHero] = useState(false)
+  const cabinetOpacity = useMotionValue(1)
+  const inFilesView = phase === 'files'
+  const morphing = phase === 'opening' || phase === 'returning'
 
-  const handleOpenFiles = useCallback(() => {
-    setFolderExit(null)
-    setListRevealCount(null)
-    setShowStackHomeHero(false)
-    setInFilesView(true)
-  }, [])
-
-  const handleFolderClick = useCallback(
-    (_index: number, rects: DOMRect[], names: string[]) => {
-      setListRevealCount(null)
-      const fromTargets = folderLayoutsFromRects(rects, MORPH_FOLDER_COUNT)
-      if (fromTargets.length !== MORPH_FOLDER_COUNT) return
-
-      setFolderExit({
-        names,
-        phase: 'cabinet-exit',
-        fromTargets,
-      })
-    },
-    [],
-  )
-
-  const handleCabinetExitComplete = useCallback(() => {
-    setListRevealCount(MORPH_FOLDER_COUNT + TAIL_REVEAL_BATCH)
-    setFolderExit((prev) =>
-      prev?.fromTargets.length ? { ...prev, phase: 'morph' } : null,
-    )
-  }, [])
-
-  const handleMorphComplete = useCallback(() => {
-    setListRevealCount((count) =>
-      count === null ? MORPH_FOLDER_COUNT + TAIL_REVEAL_BATCH : count,
-    )
-    setShowStackHomeHero(true)
-    setInFilesView(true)
-    requestAnimationFrame(() => {
-      setFolderExit(null)
-    })
-  }, [])
-
+  const handleFoldersReady = useCallback(() => setPhase('opening'), [])
   const handleBackToCabinet = useCallback(() => {
-    setFolderExit(null)
-    setListRevealCount(null)
-    setShowStackHomeHero(false)
-    setInFilesView(false)
+    setPhase((current) => current === 'files' ? 'returning' : current)
   }, [])
+  const handleDoorClosed = useCallback(() => setPhase('home'), [])
+  const handleMorphComplete = useCallback(() => {
+    if (phase === 'returning') {
+      setListRevealCount(null)
+      setPhase('closing')
+    } else {
+      setListRevealCount(MORPH_FOLDER_COUNT + TAIL_REVEAL_BATCH)
+      setPhase('files')
+    }
+  }, [phase])
 
   useEffect(() => {
-    if (listRevealCount === null || listRevealCount >= contacts.length) return
-
+    if (!inFilesView || listRevealCount === null || listRevealCount >= contacts.length) return
     const timer = window.setTimeout(() => {
-      setListRevealCount((count) => {
-        if (count === null) return null
-        return Math.min(contacts.length, count + TAIL_REVEAL_BATCH)
-      })
+      setListRevealCount(Math.min(contacts.length, listRevealCount + TAIL_REVEAL_BATCH))
     }, TAIL_REVEAL_INTERVAL_MS)
-
     return () => window.clearTimeout(timer)
-  }, [listRevealCount])
-
-  const isMorphing = folderExit?.phase === 'morph'
-  const folderExitActive = Boolean(folderExit)
-  const showCabinet = !inFilesView
-  const showFilesLayer = inFilesView
-  const showMorphOverlay = Boolean(folderExit?.fromTargets.length)
-  const listRevealActive =
-    listRevealCount !== null && listRevealCount < contacts.length
+  }, [inFilesView, listRevealCount])
 
   return (
     <div className="app-shell">
-      {showCabinet && (
-        <div className="app-view-layer">
-          <CabinetHome
-            onOpenFiles={handleOpenFiles}
-            onFolderClick={handleFolderClick}
-            cabinetExiting={folderExit?.phase === 'cabinet-exit'}
-            cabinetRasterHidden={folderExitActive}
-            foldersMorphing={isMorphing}
-            drawerFoldersHidden={showMorphOverlay}
-            onCabinetExitComplete={handleCabinetExitComplete}
-            cabinetStageHidden={folderExit?.phase === 'morph'}
-            folderExitActive={folderExitActive}
-          />
-          {folderExitActive && (
-            <div className="folder-stack-measure" aria-hidden="true">
-              <PhoneFrame onBack={() => {}} measureOnly showHomeHero />
-            </div>
-          )}
-        </div>
-      )}
+      {/* Keep the open drawer in layout so the return uses its current on-screen bounds. */}
+      <div className={`app-view-layer${inFilesView ? ' invisible' : ''}`} aria-hidden={inFilesView}>
+        <CabinetHome
+          mode={phase === 'home' || phase === 'closing' ? phase : 'away'}
+          cabinetOpacity={cabinetOpacity}
+          onFoldersReady={handleFoldersReady}
+          onReturnComplete={handleDoorClosed}
+        />
+      </div>
 
-      {showFilesLayer && (
-        <div className="app-view-layer">
+      {/* Lay out the lightweight stack placeholders before a tap, off the transition path. */}
+      {phase !== 'closing' && (
+        <div className={`app-view-layer${inFilesView ? '' : ' invisible'}`} aria-hidden={!inFilesView}>
           <PhoneFrame
             onBack={handleBackToCabinet}
+            measureOnly={phase === 'home' || phase === 'opening'}
             listRevealCount={listRevealCount}
-            listRevealActive={listRevealActive}
-            showHomeHero={showStackHomeHero}
+            listRevealActive={listRevealCount !== null && listRevealCount < contacts.length}
+            showHomeHero
           />
         </div>
       )}
 
-      {showMorphOverlay && folderExit && (
-        <DrawerFolderMorphOverlay
-          fromTargets={folderExit.fromTargets}
-          names={folderExit.names}
-          stackMeasureActive={folderExitActive}
-          gatherActive={folderExitActive}
-          stackMorphReady={isMorphing}
-          onComplete={handleMorphComplete}
-        />
-      )}
+      <DrawerFolderMorphOverlay
+        mode={phase === 'home' ? 'prepare' : morphing ? phase : 'idle'}
+        cabinetOpacity={cabinetOpacity}
+        onComplete={handleMorphComplete}
+      />
     </div>
   )
 }

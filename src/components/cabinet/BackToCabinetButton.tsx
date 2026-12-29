@@ -1,28 +1,15 @@
-import type { MouseEvent, PointerEvent } from 'react'
-
 interface BackToCabinetButtonProps {
-  onClick: (event: MouseEvent<HTMLButtonElement>) => void
-  onPointerDown?: (event: PointerEvent<HTMLButtonElement>) => void
-  disabled?: boolean
-  className?: string
-  'data-purpose'?: string
+  onClick: () => void
+  scrolled: boolean
 }
 
-export default function BackToCabinetButton({
-  onClick,
-  onPointerDown,
-  disabled,
-  className = '',
-  'data-purpose': dataPurpose,
-}: BackToCabinetButtonProps) {
+export default function BackToCabinetButton({ onClick, scrolled }: BackToCabinetButtonProps) {
   return (
     <button
       type="button"
       onClick={onClick}
-      onPointerDown={onPointerDown}
-      disabled={disabled}
-      className={`cabinet-home-back${className ? ` ${className}` : ''}`}
-      data-purpose={dataPurpose}
+      className={`cabinet-home-back${scrolled ? ' cabinet-home-back--scrolled' : ''}`}
+      data-purpose="cabinet-back"
     >
       <svg className="cabinet-home-back-icon" viewBox="6 2 12 20" aria-hidden>
         <path

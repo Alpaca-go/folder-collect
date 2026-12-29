@@ -1,4 +1,4 @@
-import type { Ref } from 'react'
+import { memo, type Ref } from 'react'
 import {
   FOLDER_DESIGN,
   folderFontSize,
@@ -24,7 +24,7 @@ interface DrawerMiniFolderProps {
   folderRootRef?: Ref<HTMLDivElement>
 }
 
-export default function DrawerMiniFolder({
+function DrawerMiniFolder({
   name,
   index,
   width,
@@ -38,7 +38,7 @@ export default function DrawerMiniFolder({
   folderRootRef,
 }: DrawerMiniFolderProps) {
   const labelDesignPx = folderLabelFontSizeDesignPx(index)
-  const labelFontSizePx = Math.round((width / FOLDER_DESIGN.width) * labelDesignPx)
+  const labelFontSizePx = (width / FOLDER_DESIGN.width) * labelDesignPx
   const panelShadow: FolderPanelShadow = morphOverlay ? 'soft' : 'default'
   const stackShadow: FolderPanelShadow = morphOverlay
     ? isLast
@@ -81,3 +81,5 @@ export default function DrawerMiniFolder({
     </div>
   )
 }
+
+export default memo(DrawerMiniFolder)
