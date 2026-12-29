@@ -651,6 +651,24 @@ export default function FolderInnerCards({
       : { x: 0, y: 0 }
   const videoFocusSize = innerPocketVideoFocusSize(spreadPortalRoot)
 
+  // The archive is portrait artwork. On a short viewport fit the whole set
+  // to one print scale so differently sized sheets retain their proportions.
+  let printHeight = 1
+  let printWidth = 1
+  for (const card of spreadFrom ?? []) {
+    printHeight = Math.max(printHeight, card.height ?? cardHeight)
+    printWidth = Math.max(printWidth, card.width ?? cardWidth)
+  }
+  const printScale = Math.min(
+    SPREAD_PROMOTE.centerFocusScale,
+    (viewportCenter.y * 2 * 0.9) / printHeight,
+    (viewportCenter.x * 2 * 0.94) / printWidth,
+  )
+  const pileScale = Math.min(
+    printScale * (SPREAD_PROMOTE.centerScale / SPREAD_PROMOTE.centerFocusScale),
+    (viewportCenter.y * 2 * 0.66) / printHeight,
+  )
+
   const focusEase = [0.33, 0, 0.18, 1] as const
   const focusTransition = {
     duration: SPREAD_PROMOTE.centerFocusDurationSec,
@@ -672,7 +690,7 @@ export default function FolderInnerCards({
         <motion.div
           aria-hidden={!pileFocusActive && !focusDismissAnimating}
           role="presentation"
-          className="fixed inset-0 z-[53] cursor-default bg-black"
+          className="fixed inset-0 z-[53] cursor-default"
           initial={false}
           animate={{
             opacity: pileFocusActive ? SPREAD_PROMOTE.pileFocusMaskOpacity : 0,
@@ -808,8 +826,8 @@ export default function FolderInnerCards({
                   : isCardFocused
                     ? isVideoCard
                       ? 1
-                      : SPREAD_PROMOTE.centerFocusScale
-                    : SPREAD_PROMOTE.centerScale,
+                      : printScale
+                    : pileScale,
                 opacity: prevRising ? 0.15 + 0.85 * pilePrevProgress : isPeerObscured ? 0 : 1,
                 y: pileFocusActive || isCardFocused ? 0 : pileY,
               }}

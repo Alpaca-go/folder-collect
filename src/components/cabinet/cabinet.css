@@ -1,13 +1,4 @@
-/* ── Home copy (reference layout — text outside cabinet raster) ── */
-.cabinet-home {
-  --cabinet-home-font-display: 'Seriously Nostalgic Fine', 'Times New Roman', serif;
-  --cabinet-home-font-italic: 'Seriously Nostalgic', 'Times New Roman', serif;
-  --cabinet-home-font-cta: 'Zona Pro', system-ui, sans-serif;
-  overflow: hidden;
-}
-
-
-/* Full-page backdrop replaces PSD-positioned layer inside the diagram */
+/* Full-page backdrop replaces the PSD-positioned layer inside the diagram. */
 .cabinet-home .cabinet-raster-layer--background {
   display: none;
 }
@@ -20,58 +11,6 @@
 .cabinet-home--transitioning .cabinet-home-hero {
   z-index: 600;
   pointer-events: none;
-}
-
-.cabinet-home-hero {
-  position: relative;
-  z-index: 2;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.cabinet-home-name {
-  max-width: 100%;
-  font-family: var(--cabinet-home-font-display);
-  text-transform: none;
-}
-
-.cabinet-home-role {
-  max-width: 100%;
-}
-
-.cabinet-home-divider {
-  flex-shrink: 0;
-}
-
-.cabinet-home-works {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: 100%;
-  font-family: var(--cabinet-home-font-display);
-  padding-inline: 0;
-}
-
-.cabinet-home-years {
-  max-width: 100%;
-  font-family: var(--cabinet-home-font-display);
-  position: relative;
-  z-index: 3;
-}
-
-.cabinet-home-stage {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-}
-
-.profile-deck-overlay .profile-deck-veil {
-  background: rgba(28, 24, 20, 0.72);
 }
 
 /* Folder deck floats above the unchanged home layout (hero + cabinet + door CTA). */
@@ -113,12 +52,21 @@
   cursor: default;
 }
 
+.cabinet-home--profile-deck .cabinet-home-hero {
+  transition: opacity 320ms ease-out;
+}
+
+.cabinet-home--profile-deck:not(.cabinet-home--profile-deck-docked) .cabinet-home-hero {
+  opacity: 0;
+}
+
 .profile-deck-overlay .profile-deck-veil {
+  background: var(--focus-veil);
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 1;
+  opacity: 0.66;
   transition: opacity var(--profile-deck-move-duration, 560ms) cubic-bezier(0.22, 0, 0.15, 1);
 }
 
@@ -149,7 +97,7 @@
     calc(var(--ch-unit) * 16 + 0.35dvh),
     calc(var(--ch-unit) * 22)
   );
-  --profile-deck-dock-lift: calc(var(--ch-unit) * 3.5);
+  --profile-deck-dock-lift: calc(var(--ch-unit) * 16);
   /* Extra sink when dock-scale-peek > 1 (scale grows upward from bottom). */
   --profile-deck-dock-sink: calc(
     var(--profile-deck-peek) * (var(--profile-deck-dock-scale-peek) - 1) * 0.5 +
@@ -160,7 +108,7 @@
       var(--profile-deck-dock-sink)
   );
   /* Float center from bottom anchor — same flex layout as docked (no layout snap). */
-  --profile-deck-float-y: calc(-50cqh + 50% + var(--ch-unit) * 16);
+  --profile-deck-float-y: calc(-50cqh + 50% * var(--profile-deck-dock-scale) + var(--app-pad-bottom) / 2);
   --profile-deck-dock-shift: calc(40dvh + var(--ch-unit) * 76 + 220px);
   --profile-deck-exit-lift: 24dvh;
   --profile-deck-exit-shift: calc(var(--profile-deck-dock-shift) + 28dvh);
@@ -315,10 +263,12 @@
 }
 
 .profile-deck-overlay .profile-deck-motion {
+  /* Make room for the unfolded left leaf as the viewport widens. */
+  --profile-spread-x: clamp(-10px, 50vw - 74% - 16px, 55%);
   opacity: 1;
   transition: transform var(--profile-deck-move-duration) cubic-bezier(0.22, 0, 0.15, 1);
   transition-delay: 0ms;
-  transform: translate(-10px, var(--profile-deck-float-y)) scale(var(--profile-deck-dock-scale));
+  transform: translate(var(--profile-spread-x), var(--profile-deck-float-y)) scale(var(--profile-deck-dock-scale));
   transform-origin: bottom center;
 }
 
@@ -346,7 +296,6 @@
       calc(var(--ch-unit) * 19)
     );
     --profile-deck-dock-scale-peek: 1.11;
-    --profile-deck-dock-lift: calc(var(--ch-unit) * 3.5);
     --profile-deck-dock-sink: calc(
       var(--profile-deck-peek) * (var(--profile-deck-dock-scale-peek) - 1) * 0.5 +
         var(--ch-unit) * 1
@@ -410,11 +359,11 @@
     calc(
       (100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) * 0.95
     ),
-    calc(var(--ch-unit) * 358)
+    calc(var(--ch-unit) * 358),
+    calc(61dvh * var(--psd-doc-w) / var(--psd-doc-h))
   );
   max-width: 100%;
   height: auto;
-  max-height: min(54dvh, calc(var(--ch-unit) * 438));
   aspect-ratio: var(--psd-doc-w, 1163) / var(--psd-doc-h, 1525);
 }
 
@@ -428,8 +377,17 @@
   width: calc(var(--layer-w) / var(--psd-doc-w) * 100%);
   height: calc(var(--layer-h) / var(--psd-doc-h) * 100%);
   transform-origin: center center;
-  filter: drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.2))
-    drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.2));
+}
+
+/* Keep the text out of the filtered bitmap so it stays sharp when enlarged. */
+.profile-deck-layer__raster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: fill;
+  filter: drop-shadow(0.5px 1px 1px rgb(var(--paper-shadow) / 19%))
+    drop-shadow(2px 4px 5px rgb(var(--paper-shadow) / 12%));
 }
 
 .profile-deck-layer--tilt-minus-2 {
@@ -440,16 +398,24 @@
   overflow: visible;
 }
 
-.profile-deck-layer__raster {
-  display: block;
+/* Front and lining turn together around the original hinge. */
+.profile-deck-cover,
+.profile-deck-lining {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  max-width: none;
-  object-fit: fill;
+  backface-visibility: hidden;
+  filter: drop-shadow(1px 3px 4px rgb(var(--paper-shadow) / 20%));
 }
 
-/* Y-flip on inner raster; outer slot shares -2° tilt + position with folder-bottom. */
+.profile-deck-lining {
+  transform: rotateY(180deg) scaleX(-1);
+}
+
 .profile-deck-layer--folder-face {
+  filter: none;
+  transform-style: preserve-3d;
   transform-origin: left bottom;
   transition: transform var(--profile-deck-face-flip-duration, 1400ms)
     cubic-bezier(0.22, 0, 0.08, 1);
@@ -587,48 +553,9 @@
   }
 }
 
-/* Size cabinet to the middle row — not full viewport (avoids covering hero/cta). */
-.cabinet-home .cabinet-diagram-wrap {
-  --diagram-max-h: 100cqh;
-  --diagram-w: min(
-    calc(
-      (100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) * 0.78
-    ),
-    calc(100cqh * 460 / 757)
-  );
-  max-height: 100cqh;
-  max-width: 100%;
-}
-
+/* Keep the fully open drawer inside the available column. */
 .cabinet-home .cabinet-diagram-wrap--raster {
-  --diagram-max-h: 100cqh;
-  --diagram-w: min(
-    calc(
-      (100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) * 0.78
-    ),
-    calc(100cqh * var(--psd-doc-w, 1380) / var(--psd-doc-h, 2271))
-  );
-  --raster-stage-w: min(var(--diagram-w), calc(100cqh * var(--psd-doc-w, 1380) / var(--psd-doc-h, 2271)));
-  width: var(--raster-stage-w);
-  max-height: 100cqh;
-  max-width: 100%;
-}
-
-@media (max-width: 520px) {
-  .cabinet-home .cabinet-diagram-wrap,
-  .cabinet-home .cabinet-diagram-wrap--raster {
-    max-height: var(--diagram-max-h);
-    --diagram-w: min(
-      calc(
-        (100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) * 0.78
-      ),
-      calc(var(--diagram-max-h) * var(--psd-doc-w, 1380) / var(--psd-doc-h, 2271))
-    );
-    --raster-stage-w: min(
-      var(--diagram-w),
-      calc(var(--diagram-max-h) * var(--psd-doc-w, 1380) / var(--psd-doc-h, 2271))
-    );
-  }
+  --diagram-w: min(78cqw, calc(100cqh * var(--psd-doc-w) / var(--psd-doc-h)));
 }
 
 .cabinet-home-cta {
@@ -645,22 +572,18 @@
   position: absolute;
   transition: opacity 220ms ease-out;
   left: 50%;
-  z-index: 3.5;
+  z-index: 4;
   margin: 0;
   padding-top: 0;
   padding-bottom: 0;
   padding-inline: 0;
-  top: calc(var(--cabinet-door-cta-top-pct, 90) * 1% - var(--ch-unit) * 16);
+  top: calc(var(--cabinet-door-cta-top-pct, 90) * 1% - var(--ch-unit) * 6);
   width: max-content;
   max-width: none;
   gap: calc(var(--ch-unit) * 3);
   line-height: normal;
   color: var(--cabinet-home-ink-muted, #6f655c);
   will-change: transform;
-}
-
-.cabinet-raster-stage .cabinet-home-cta--on-door .cabinet-home-open {
-  line-height: calc(var(--ch-unit) * 13);
 }
 
 .cabinet-home-open {
@@ -948,7 +871,14 @@
 }
 
 .folder-stack-label {
-  line-height: 1.2;
+  font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.035em;
+  line-height: 1.25;
+  color: #372e25;
+  transform: scaleY(1.16);
+  transform-origin: center;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -961,4 +891,8 @@
 .cabinet-door-hit:focus-visible {
   outline: 2px solid var(--color-text-primary);
   outline-offset: 2px;
+}
+
+[data-folder-lifted] .folder-stack-label {
+  transform: none;
 }

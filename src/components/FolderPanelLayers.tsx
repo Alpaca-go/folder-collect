@@ -20,12 +20,12 @@ function layerCssVars(rect: FolderPsdLayerRect): CSSProperties {
   } as CSSProperties
 }
 
-const BACK_PANEL_SHADOW = 'drop-shadow(0 4px 4px rgba(0, 0, 0, 0.11))'
-const BACK_PANEL_SHADOW_SOFT = 'drop-shadow(0 3px 4px rgba(0, 0, 0, 0.09))'
+const BACK_PANEL_SHADOW = 'drop-shadow(1px 3px 3px rgb(var(--paper-shadow) / 13%))'
+const BACK_PANEL_SHADOW_SOFT = 'drop-shadow(1px 3px 3px rgb(var(--paper-shadow) / 10%))'
 const FRONT_STACK_SHADOW =
-  'drop-shadow(0 -2px 2px rgba(0, 0, 0, 0.045)) drop-shadow(0 8px 9px rgba(0, 0, 0, 0.16))'
+  'drop-shadow(0 1px 1px rgb(var(--paper-shadow) / 10%)) drop-shadow(3px 6px 8px rgb(var(--paper-shadow) / 14%))'
 /** Single filter — morph overlay; close to stack look without double drop-shadow cost. */
-const FRONT_STACK_SHADOW_SOFT = 'drop-shadow(0 5px 8px rgba(0, 0, 0, 0.12))'
+const FRONT_STACK_SHADOW_SOFT = 'drop-shadow(2px 5px 7px rgb(var(--paper-shadow) / 13%))'
 
 export type FolderPanelShadow = 'off' | 'default' | 'soft'
 

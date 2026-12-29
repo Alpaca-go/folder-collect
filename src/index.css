@@ -63,13 +63,17 @@ body {
   overflow: visible;
 }
 
-/* Black scrim above page chrome while a pile card is focused (opacity set inline). */
+/* Match the veil over page chrome to the projected card layer. */
+.folder-pile-focus-page-mask,
+[data-inner-pile-focus-mask] {
+  background-color: var(--focus-veil);
+}
+
 .folder-pile-focus-page-mask {
   position: absolute;
   inset: 0;
   z-index: 51;
   pointer-events: none;
-  background: #000;
   transition: opacity 0.32s ease-out;
 }
 
@@ -101,8 +105,6 @@ body {
 
 .app-cabinet-backdrop {
   position: absolute;
-  max-width: 472px;
-  margin-inline: auto;
   left: 0;
   right: 0;
   top: calc(-1 * var(--app-pad-top));
@@ -190,14 +192,42 @@ body {
   pointer-events: none;
 }
 
-.folder-cap-font-nostalgic {
-  font-family: 'SeriouslyNostalgicFnIt-Reg', 'Seriously Nostalgic', serif;
+.folder-cap-type {
+  font-family: 'Seriously Nostalgic', 'Times New Roman', serif;
   font-style: italic;
-  fill: #000;
+  fill: #42372e;
+  text-rendering: geometricPrecision;
 }
 
-.folder-cap-font-bellamy {
-  font-family: 'BellamyStevenson', 'Bellamy Stevenson', serif;
+.folder-cap-signature {
+  font-family: 'Bellamy Stevenson', cursive;
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+  text-rendering: geometricPrecision;
+}
+
+/* Once the pocket is parked at the bottom, leave just the paper and its tab.
+ * Keep the raster (and therefore the flap silhouette and shadow) untouched. */
+.folder-front-cap-art svg > :not(image) {
+  transition: opacity 180ms ease-out;
+}
+
+[data-folder-docked] .folder-front-cap-art svg > :not(image) {
+  opacity: 0;
+}
+
+/* On a shallow table the pile and tab occupy the same space. Only the
+ * paper edge should show behind the artwork, without half a label. */
+@media (max-height: 560px) and (orientation: landscape) {
+  [data-folder-docked] .folder-stack-label {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folder-front-cap-art svg > :not(image) {
+    transition: none;
+  }
 }
 
 .folder-files-layout {

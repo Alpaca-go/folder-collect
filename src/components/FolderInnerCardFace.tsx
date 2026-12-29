@@ -23,22 +23,24 @@ function VideoDurationBadge({ scale, label }: { scale: number; label: string }) 
   const inset = designPx(8, scale)
   const padX = designPx(7, scale)
   const padY = designPx(3.5, scale)
-  const fontSize = designPx(9.5, scale)
+  const fontSize = designPx(9, scale)
   return (
     <div
       className="pointer-events-none absolute z-[1]"
       style={{ left: inset, top: inset }}
     >
       <span
-        className="block font-medium tabular-nums leading-none text-neutral-900"
+        className="block font-medium tabular-nums leading-none"
         style={{
           paddingLeft: padX,
           paddingRight: padX,
           paddingTop: padY,
           paddingBottom: padY,
           fontSize,
-          borderRadius: 9999,
-          backgroundColor: 'rgba(235, 235, 235, 0.95)',
+          borderRadius: designPx(3, scale),
+          color: '#41352b',
+          backgroundColor: 'rgba(255, 250, 241, 0.9)',
+          boxShadow: '0 1px 3px rgb(var(--paper-shadow) / 12%)',
         }}
       >
         {label}
@@ -48,7 +50,7 @@ function VideoDurationBadge({ scale, label }: { scale: number; label: string }) 
 }
 
 function PlayButtonOverlay({ scale }: { scale: number }) {
-  const icon = designPx(22, scale)
+  const icon = designPx(25, scale)
   return (
     <div
       className="pointer-events-none absolute inset-0 z-[2] flex items-center justify-center"
@@ -59,7 +61,8 @@ function PlayButtonOverlay({ scale }: { scale: number }) {
         height={icon}
         viewBox="0 0 24 24"
         fill="currentColor"
-        className="ml-[6%] text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
+        className="rounded-full bg-[rgba(48,40,32,0.56)] text-[#fffcf4] ring-1 ring-white/70"
+        style={{ padding: designPx(3, scale) }}
         aria-hidden
       >
         <path d="M8 5v14l11-7z" />

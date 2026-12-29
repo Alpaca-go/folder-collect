@@ -2,7 +2,6 @@ import { memo, type Ref } from 'react'
 import {
   FOLDER_DESIGN,
   folderFontSize,
-  folderLabelFontSizeDesignPx,
 } from '../../config/folderDesign'
 import { stackLayerHorizontallyFlipped } from '../../utils/folderMorph'
 import FolderStackLabel from '../FolderStackLabel'
@@ -37,7 +36,7 @@ function DrawerMiniFolder({
   morphOverlay = false,
   folderRootRef,
 }: DrawerMiniFolderProps) {
-  const labelDesignPx = folderLabelFontSizeDesignPx(index)
+  const labelDesignPx = FOLDER_DESIGN.labelFontSize
   const labelFontSizePx = (width / FOLDER_DESIGN.width) * labelDesignPx
   const panelShadow: FolderPanelShadow = morphOverlay ? 'soft' : 'default'
   const stackShadow: FolderPanelShadow = morphOverlay

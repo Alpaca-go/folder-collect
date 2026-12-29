@@ -1,7 +1,11 @@
 :root {
-  /* App */
   --color-app-bg: #ece6df;
-
-  /* Text */
   --color-text-primary: #171717;
+  --cabinet-home-ink: #51473d;
+  --cabinet-home-ink-muted: #6e6155;
+  --cabinet-home-font-display: 'Seriously Nostalgic Fine', 'Times New Roman', serif;
+  --cabinet-home-font-italic: 'Seriously Nostalgic', 'Times New Roman', serif;
+  --cabinet-home-font-cta: 'Zona Pro', system-ui, sans-serif;
+  --paper-shadow: 62 43 26;
+  --focus-veil: #302820;
 }

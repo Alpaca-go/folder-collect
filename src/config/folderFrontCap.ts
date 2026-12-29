@@ -1,138 +1,43 @@
-export interface FolderFrontCapTypography {
-  /** Black nostalgic line under the index (design: ~39px). */
-  subtitleEn: string
-  categoryLine: string
-  /** Bellamy display — two lines; break at the space in `titlePurple` when using defaults. */
-  titlePurpleLines: readonly [string, string]
-  titlePurpleFill: string
-  /** Small line under the Bellamy title (e.g. year). */
-  titlePurpleSubline?: string
-  blurbLines: readonly [string, string, string]
+/** Bellamy's long strokes extend beyond the advance width, especially on t.
+ * Sizes are optical settings in the 1050-unit print artwork, before perspective.
+ * A number on its own needs a larger em than the capitals beside it.
+ */
+interface CoverPrint {
+  subtitle: string
+  ink: string
+  first: string
+  firstSize: number
+  second?: string
+  secondSize?: number
 }
 
-const DEFAULT_TYPOGRAPHY: FolderFrontCapTypography = {
-  subtitleEn: 'Jiuzhou  Aesthetics',
-  categoryLine: '( Brand  Design ).',
-  titlePurpleLines: ['Jiuzhou ', 'Aesthetics'],
-  titlePurpleFill: '#8057C7',
-  blurbLines: [
-    'A collection of selected works,',
-    'exploring ideas, aesthetics',
-    'and visual expression.',
-  ],
-}
+const covers: readonly CoverPrint[] = [
+  { subtitle: 'Jiuzhou Aesthetics', ink: '#7049ac', first: 'Jiuzhou', firstSize: 148, second: 'Aesthetics', secondSize: 138 },
+  { subtitle: 'Yi Ji Liang Fang', ink: '#a32824', first: 'YiJi', firstSize: 154, second: 'LiangFang', secondSize: 124 },
+  { subtitle: 'Chudao Hunan Cuisine', ink: '#81251f', first: 'Chudao', firstSize: 151, second: 'Hunan Cuisine', secondSize: 103 },
+  { subtitle: 'Feng Tang Tang', ink: '#ac221c', first: 'Feng', firstSize: 154, second: 'Tang Tang', secondSize: 140 },
+  { subtitle: 'Waye', ink: '#50239e', first: 'Waye', firstSize: 166 },
+  { subtitle: '668 Shrimp', ink: '#ac3723', first: '668', firstSize: 263, second: 'Shrimp', secondSize: 164 },
+  { subtitle: 'Yinyoung Polygonatum', ink: '#966432', first: 'Yinyoung', firstSize: 136, second: 'Polygonatum', secondSize: 132 },
+  { subtitle: 'Dragonboat Festival', ink: '#186439', first: 'Dragonboat', firstSize: 108, second: 'Festival', secondSize: 155 },
+  { subtitle: 'Hons Medincal', ink: '#2b58b6', first: 'Hons', firstSize: 151, second: 'Medincal', secondSize: 138 },
+  { subtitle: 'Mid-autumn Festival', ink: '#966b2c', first: 'Mid-autumn', firstSize: 114, second: 'Festival', secondSize: 154 },
+  { subtitle: 'Dragonboat Festival', ink: '#186439', first: 'Dragonboat', firstSize: 107, second: 'Festival', secondSize: 138 },
+  { subtitle: 'Mid-autumn Festival', ink: '#bb4d1e', first: 'Mid-autumn', firstSize: 114, second: 'Festival', secondSize: 154 },
+  { subtitle: 'Yinyoung Sesame Balls', ink: '#bc5419', first: 'Yinyoung', firstSize: 136, second: 'Sesame Balls', secondSize: 109 },
+  { subtitle: 'Laicai New Year', ink: '#b32922', first: 'Laicai', firstSize: 153, second: 'New Year', secondSize: 122 },
+  { subtitle: 'Micole & Animals', ink: '#c34c11', first: 'Micole', firstSize: 149, second: '& Animals', secondSize: 138 },
+  { subtitle: 'Kiki Bear', ink: '#60752d', first: 'Kiki', firstSize: 158, second: 'Bear', secondSize: 169 },
+  { subtitle: 'Xiaolei Booster', ink: '#bf4e11', first: 'Xiaolei', firstSize: 149, second: 'Booster', secondSize: 138 },
+  { subtitle: 'Molar Rabbit', ink: '#c74326', first: 'Molar', firstSize: 150, second: 'Rabbit', secondSize: 158 },
+  { subtitle: 'Sweet House', ink: '#b4321d', first: 'Sweet', firstSize: 150, second: 'House', secondSize: 138 },
+  { subtitle: 'Sweet Rabbit', ink: '#c62029', first: 'Sweet', firstSize: 150, second: 'Rabbit', secondSize: 158 },
+]
 
-const CAP_TYPOGRAPHY_BY_STACK_INDEX: Partial<
-  Record<number, Partial<FolderFrontCapTypography>>
-> = {
-  1: {
-    subtitleEn: 'Yi  Ji  Liang  Fang',
-    titlePurpleLines: ['YiJi', 'LiangFang'],
-    titlePurpleFill: '#B00101',
-  },
-  2: {
-    subtitleEn: 'Chudao  Hunan  Cuisine',
-    titlePurpleLines: ['Chudao', 'Hunan Cuisine'],
-    titlePurpleFill: '#750808',
-  },
-  3: {
-    subtitleEn: 'Feng  Tang  Tang',
-    titlePurpleLines: ['Feng', 'Tang Tang'],
-    titlePurpleFill: '#AB0000',
-  },
-  4: {
-    subtitleEn: 'Waye',
-    titlePurpleLines: ['Waye', ''],
-    titlePurpleFill: '#4116AE',
-  },
-  5: {
-    subtitleEn: '668  Shrimp',
-    titlePurpleLines: ['668', 'Shrimp'],
-    titlePurpleFill: '#B92F21',
-  },
-  6: {
-    subtitleEn: 'Yinyoung  Polygonatum',
-    titlePurpleLines: ['Yinyoung', 'Polygonatum'],
-    titlePurpleFill: '#DAB075',
-  },
-  7: {
-    subtitleEn: 'Dragonboat  Festival',
-    titlePurpleLines: ['Dragonboat', 'Festival'],
-    titlePurpleFill: '#186939',
-  },
-  8: {
-    subtitleEn: 'Hons  Medincal',
-    titlePurpleLines: ['Hons', 'Medincal'],
-    titlePurpleFill: '#225DE5',
-  },
-  9: {
-    subtitleEn: 'Mid-autumn  Festival',
-    titlePurpleLines: ['Mid-autumn', 'Festival'],
-    titlePurpleFill: '#F5C36F',
-  },
-  10: {
-    subtitleEn: 'Dragonboat  Festival',
-    titlePurpleLines: ['Dragonboat', 'Festival'],
-    titlePurpleFill: '#186939',
-  },
-  11: {
-    subtitleEn: 'Mid-autumn  Festival',
-    titlePurpleLines: ['Mid-autumn', 'Festival'],
-    titlePurpleFill: '#E0571D',
-  },
-  12: {
-    subtitleEn: 'Yinyoung  Sesame  Balls',
-    titlePurpleLines: ['Yinyoung', 'Sesame Balls'],
-    titlePurpleFill: '#E86B17',
-  },
-  13: {
-    subtitleEn: 'Laicai  New  Year',
-    titlePurpleLines: ['Laicai', 'New Year'],
-    titlePurpleFill: '#CB1115',
-  },
-  14: {
-    subtitleEn: 'Micole  &  Animals',
-    titlePurpleLines: ['Micole', '& Animals'],
-    titlePurpleFill: '#FE6101',
-  },
-  15: {
-    subtitleEn: 'Kiki  Bear',
-    titlePurpleLines: ['Kiki', 'Bear'],
-    titlePurpleFill: '#A4BF3F',
-  },
-  16: {
-    subtitleEn: 'Xiaolei  Booster',
-    titlePurpleLines: ['Xiaolei', 'Booster'],
-    titlePurpleFill: '#F96800',
-  },
-  17: {
-    subtitleEn: 'Molar  Rabbit',
-    titlePurpleLines: ['Molar', 'Rabbit'],
-    titlePurpleFill: '#F45232',
-  },
-  18: {
-    subtitleEn: 'Sweet  House',
-    titlePurpleLines: ['Sweet', 'House'],
-    titlePurpleFill: '#DA2802',
-  },
-  19: {
-    subtitleEn: 'Sweet  Rabbit',
-    titlePurpleLines: ['Sweet', 'Rabbit'],
-    titlePurpleFill: '#EE0100',
-  },
+export function folderFrontCapTypography(folderStackIndex: number): CoverPrint {
+  return covers[folderStackIndex] ?? covers[0]
 }
-
-export function folderFrontCapTypography(folderStackIndex: number): FolderFrontCapTypography {
-  const overrides = CAP_TYPOGRAPHY_BY_STACK_INDEX[folderStackIndex]
-  if (!overrides) return DEFAULT_TYPOGRAPHY
-  return { ...DEFAULT_TYPOGRAPHY, ...overrides }
-}
-
-/** Upper-right cap index label (e.g. `01.`). Override entries here when a folder needs a custom number. */
-const CAP_NUMBER_LABEL_BY_STACK_INDEX: Partial<Record<number, string>> = {}
 
 export function folderFrontCapNumberLabel(folderStackIndex: number): string {
-  const custom = CAP_NUMBER_LABEL_BY_STACK_INDEX[folderStackIndex]
-  if (custom != null) return custom
   return `${String(folderStackIndex + 1).padStart(2, '0')}.`
 }

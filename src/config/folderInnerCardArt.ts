@@ -598,7 +598,8 @@ export function innerPocketCardSizeAtUniformScale(
 
 /** Alpha-following shadow for PNG art (`filter: drop-shadow`, not rectangular `box-shadow`). */
 export function innerPocketArtDropShadow(scale: number) {
-  const y = designPx(3, scale)
-  const blur = designPx(2.5, scale)
-  return `drop-shadow(0 ${y}px ${blur}px rgba(0, 0, 0, 0.2))`
+  const x = designPx(1.2, scale)
+  const y = designPx(2.4, scale)
+  const blur = designPx(2.3, scale)
+  return `drop-shadow(${x}px ${y}px ${blur}px rgb(var(--paper-shadow) / 17%))`
 }

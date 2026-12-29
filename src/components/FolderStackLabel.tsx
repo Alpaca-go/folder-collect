@@ -17,13 +17,11 @@ export default function FolderStackLabel({ name, flipped, fontSize }: FolderStac
 
   return (
     <span
-      className="folder-stack-label absolute font-medium tracking-tight text-neutral-900 select-none"
+      className="folder-stack-label absolute select-none"
       style={{
         top: folderHeightRatio(FOLDER_DESIGN.labelTop),
         left: labelInset.left,
         right: labelInset.right,
-        transform: labelInset.transform,
-        transformOrigin: labelInset.transformOrigin,
         fontSize: fontSize ?? folderFontSize(FOLDER_DESIGN.labelFontSize),
       }}
     >

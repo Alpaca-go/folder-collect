@@ -2,9 +2,9 @@ export const FOLDER_DESIGN = {
   width: 352,
   height: 232,
   tabHitHeight: 72,
-  labelTop: 14,
-  labelLeft: 18,
-  labelFontSize: 14.5,
+  labelTop: 16,
+  labelLeft: 22,
+  labelFontSize: 15.5,
   stackOverlap: 160,
   stackBottomTrim: 170,
   /** Card width = folder width × ratio; height = width × heightPerWidth (2:3 portrait). */
@@ -308,8 +308,8 @@ export const SPREAD_PROMOTE = {
   centerFocusScale: 1.88,
   centerFocusDurationSec: 0.48,
   pileFocusTapPx: 10,
-  /** Black scrim over page + pile peers while one card is focused (0–1). */
-  pileFocusMaskOpacity: 0.25,
+  /** Warm veil over the table and nearby paper while viewing one print. */
+  pileFocusMaskOpacity: 0.43,
   /**
    * Loose stack at page center after the spin (design px @ card face scale),
    * index-aligned with INNER_CARDS. `rotate` nudges the settled angle so no two
@@ -433,22 +433,10 @@ export const folderFontSize = (value: number) => `calc(100cqw * ${value / FOLDER
  * Label inset for a mirrored folder — only the panel artwork is mirrored, so the label
  * simply moves to the opposite tab and keeps reading left-to-right.
  */
-/** Portfolio folders (stack indices 0–13) use 15.5 design px labels (base + 2). */
-const FOLDER_LABEL_FONT_SIZE_PORTFOLIO_COUNT = 14
-const FOLDER_LABEL_FONT_SIZE_PORTFOLIO_EXTRA = 2
-
-export function folderLabelFontSizeDesignPx(folderIndex: number): number {
-  const extra =
-    folderIndex < FOLDER_LABEL_FONT_SIZE_PORTFOLIO_COUNT
-      ? FOLDER_LABEL_FONT_SIZE_PORTFOLIO_EXTRA
-      : 0
-  return FOLDER_DESIGN.labelFontSize + extra
-}
-
 export function folderStackLabelInset(flipped: boolean) {
   const inset = folderWidthRatio(FOLDER_DESIGN.labelLeft)
   if (!flipped) {
-    return { left: inset, right: undefined, transform: undefined, transformOrigin: undefined }
+    return { left: inset, right: undefined }
   }
-  return { left: undefined, right: inset, transform: undefined, transformOrigin: undefined }
+  return { left: undefined, right: inset }
 }
