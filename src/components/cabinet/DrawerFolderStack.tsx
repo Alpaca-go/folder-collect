@@ -70,7 +70,7 @@ export default function DrawerFolderStack({
           className="drawer-folder-slot"
           xmlns="http://www.w3.org/1999/xhtml"
         >
-          <div className="drawer-folder-slot-hit">
+          <div className="drawer-folder-slot-hit" data-folder-category={slot.category}>
             <DrawerMiniFolder
               name={slot.name}
               index={index}

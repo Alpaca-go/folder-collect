@@ -39,9 +39,7 @@ function drawerCenterXAtDepth(t: number) {
   return lerp((backL + backR) / 2, (frontL + frontR) / 2, t)
 }
 
-export interface DrawerFolderSlot {
-  id: string
-  name: string
+export interface DrawerFolderSlot extends Contact {
   x: number
   /** Target Y on drawer-bottom plane (local 13 → back, 276 → front). */
   y: number
@@ -72,8 +70,7 @@ function layoutDrawerFolders(contacts: Contact[]): DrawerFolderSlot[] {
     const centerX = drawerCenterXAtDepth(depth)
 
     slots.push({
-      id: contacts[i].id,
-      name: contacts[i].name,
+      ...contacts[i],
       x: centerX - slotWidth / 2,
       y: drawerTop,
       width: slotWidth,

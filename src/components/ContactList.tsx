@@ -516,7 +516,7 @@ export default function ContactList({
               <StackFolderItem
                 key={contact.id}
                 index={index}
-                name={contact.name}
+                contact={contact}
                 isLast={index === contacts.length - 1}
                 mode={getMode(contact.id)}
                 centerOffsetY={focusedFolderId === contact.id ? centerOffsetY : 0}

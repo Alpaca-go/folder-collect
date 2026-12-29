@@ -5,12 +5,13 @@ import type { InnerPocketCardArt } from '../config/folderInnerCardArt'
 import type { InnerPocketCardDef } from '../config/folderDesign'
 import type { PileFocusScrimState } from './FolderInnerCards'
 import type { SpreadCardLayout } from '../utils/innerCardSpread'
+import type { Contact } from '../data/contacts'
 
 type PocketSpreadPhase = 'hold' | 'centerSpin' | 'gather' | 'settled' | 'retract'
 
 interface StackFolderItemProps {
   index: number
-  name: string
+  contact: Contact
   isLast: boolean
   mode: FolderMode
   centerOffsetY: number
@@ -44,7 +45,7 @@ interface StackFolderItemProps {
 
 export default function StackFolderItem({
   index,
-  name,
+  contact,
   isLast,
   mode,
   centerOffsetY,
@@ -86,12 +87,13 @@ export default function StackFolderItem({
     <div
       ref={wrapperRef}
       data-folder-index={index}
+      data-folder-category={contact.category}
       className={`elastic-folder-wrapper${itemHidden ? ' opacity-0 pointer-events-none' : ''}${
         itemEntering ? ' folder-tail-enter' : ''
       }${focusAboveOverlay ? ' elastic-folder-wrapper--active-focus' : ''}`}
     >
       <FolderCard
-        name={name}
+        name={contact.name}
         index={index}
         isLast={isLast}
         mode={mode}
