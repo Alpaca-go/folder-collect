@@ -123,7 +123,7 @@ export const SEVEN_POCKET_CENTER_SPIN_FAN: readonly CenterSpinFanSlot[] =
 /** @deprecated Use {@link EIGHT_POCKET_CENTER_SPIN_FAN}. */
 export const FOURTH_FOLDER_CENTER_SPIN_FAN = EIGHT_POCKET_CENTER_SPIN_FAN
 
-const EIGHT_POCKET_FOLDER_INDICES = new Set([3, 5, 7, 8, 10, 11])
+const EIGHT_POCKET_FOLDER_INDICES = new Set([3, 5, 7, 8, 10, 11, 14, 15, 16, 17, 18, 19])
 
 export function centerSpinFanForFolderIndex(index: number): readonly CenterSpinFanSlot[] {
   if (index === 9) return SIX_POCKET_CENTER_SPIN_FAN

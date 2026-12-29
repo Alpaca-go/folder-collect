@@ -326,7 +326,12 @@ export default function FolderCard({
             }}
           />
         )}
-        <FolderPanelFront stackShadow={useStackShadow ? 'default' : 'off'} flipped={stackFlipped} />
+        <FolderPanelFront
+          stackShadow={useStackShadow ? 'default' : 'off'}
+          flipped={stackFlipped}
+          frontCapArt
+          folderStackIndex={index}
+        />
       </motion.div>
     </motion.div>
   )

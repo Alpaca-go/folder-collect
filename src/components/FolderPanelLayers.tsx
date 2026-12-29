@@ -1,6 +1,7 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import folderPanelBackUrl from '../assets/folder type/folder-panel-back.png'
 import folderPanelFrontUrl from '../assets/folder type/folder-panel-front.png'
+import FolderFrontCapArt from './FolderFrontCapArt'
 import {
   FOLDER_BACK_FLAP_OPEN_BOTTOM_INSET,
   FOLDER_PSD_DOC,
@@ -76,24 +77,53 @@ interface FolderPanelFrontProps {
   stackShadow?: FolderPanelShadow
   /** Mirrored stack layer: flip the artwork only, never the folder's contents. */
   flipped?: boolean
+  /** Illustrator cap artwork on the front flap (template; customize per folder later). */
+  frontCapArt?: boolean
+  folderStackIndex?: number
+  capOverlay?: ReactNode
 }
 
-export function FolderPanelFront({ stackShadow = 'off', flipped = false }: FolderPanelFrontProps) {
+export function FolderPanelFront({
+  stackShadow = 'off',
+  flipped = false,
+  frontCapArt = false,
+  folderStackIndex = 0,
+  capOverlay,
+}: FolderPanelFrontProps) {
+  const capNode = frontCapArt
+    ? capOverlay ?? (
+        <FolderFrontCapArt folderStackIndex={folderStackIndex} mirrored={flipped} />
+      )
+    : null
+  const flipStage = flipped && !frontCapArt
+
   return (
     <div
       className="folder-panel-stage"
-      style={{ transform: flipped ? 'scaleX(-1)' : undefined }}
+      style={{ transform: flipStage ? 'scaleX(-1)' : undefined }}
     >
-      <img
-        src={folderPanelFrontUrl}
-        alt=""
-        draggable={false}
-        className="folder-panel-layer"
-        style={{
-          ...layerCssVars(FOLDER_PSD_LAYERS.front),
-          filter: frontStackFilter(stackShadow),
-        }}
-      />
+      {frontCapArt ? null : (
+        <img
+          src={folderPanelFrontUrl}
+          alt=""
+          draggable={false}
+          className="folder-panel-layer"
+          style={{
+            ...layerCssVars(FOLDER_PSD_LAYERS.front),
+            filter: frontStackFilter(stackShadow),
+          }}
+        />
+      )}
+      {capNode ? (
+        <div
+          className="folder-front-cap-wrap"
+          style={{
+            filter: frontStackFilter(stackShadow),
+          }}
+        >
+          {capNode}
+        </div>
+      ) : null}
     </div>
   )
 }

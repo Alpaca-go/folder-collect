@@ -68,7 +68,12 @@ export default function DrawerMiniFolder({
         <FolderPanelBack panelShadow={panelShadow} flipped={stackFlipped} />
       </div>
       <div className="drawer-mini-folder-front">
-        <FolderPanelFront stackShadow={stackShadow} flipped={stackFlipped} />
+        <FolderPanelFront
+          stackShadow={stackShadow}
+          flipped={stackFlipped}
+          frontCapArt
+          folderStackIndex={index}
+        />
       </div>
       <div className="drawer-mini-folder-label-layer">
         <FolderStackLabel name={name} flipped={stackFlipped} fontSize={labelFontSize} />

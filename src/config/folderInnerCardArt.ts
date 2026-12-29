@@ -127,6 +127,60 @@ import laicai05 from '../assets/package/laicai-folder cards/laicai-folder cards-
 import laicai06 from '../assets/package/laicai-folder cards/laicai-folder cards-06.png'
 import laicai07 from '../assets/package/laicai-folder cards/laicai-folder cards-07.png'
 
+import micoleFox01 from '../assets/IP/micole fox-folder cards/01.png'
+import micoleFox02 from '../assets/IP/micole fox-folder cards/02.png'
+import micoleFox03 from '../assets/IP/micole fox-folder cards/03.png'
+import micoleFox04 from '../assets/IP/micole fox-folder cards/04.png'
+import micoleFox05 from '../assets/IP/micole fox-folder cards/05.png'
+import micoleFox06 from '../assets/IP/micole fox-folder cards/06.png'
+import micoleFox07 from '../assets/IP/micole fox-folder cards/07.png'
+import micoleFox08 from '../assets/IP/micole fox-folder cards/08.png'
+
+import kikiBear01 from '../assets/IP/kiki bear-folder cards/01.png'
+import kikiBear02 from '../assets/IP/kiki bear-folder cards/02.png'
+import kikiBear03 from '../assets/IP/kiki bear-folder cards/03.png'
+import kikiBear04 from '../assets/IP/kiki bear-folder cards/04.png'
+import kikiBear05 from '../assets/IP/kiki bear-folder cards/05.png'
+import kikiBear06 from '../assets/IP/kiki bear-folder cards/06.png'
+import kikiBear07 from '../assets/IP/kiki bear-folder cards/07.png'
+import kikiBear08 from '../assets/IP/kiki bear-folder cards/08.png'
+
+import xiaoleiBooster01 from '../assets/IP/xiaolei booster-folder cards/01.png'
+import xiaoleiBooster02 from '../assets/IP/xiaolei booster-folder cards/02.png'
+import xiaoleiBooster03 from '../assets/IP/xiaolei booster-folder cards/03.png'
+import xiaoleiBooster04 from '../assets/IP/xiaolei booster-folder cards/04.png'
+import xiaoleiBooster05 from '../assets/IP/xiaolei booster-folder cards/05.png'
+import xiaoleiBooster06 from '../assets/IP/xiaolei booster-folder cards/06.png'
+import xiaoleiBooster07 from '../assets/IP/xiaolei booster-folder cards/07.png'
+import xiaoleiBooster08 from '../assets/IP/xiaolei booster-folder cards/08.png'
+
+import molarRabbit01 from '../assets/IP/molar rabbit-folder cards/01.png'
+import molarRabbit02 from '../assets/IP/molar rabbit-folder cards/02.png'
+import molarRabbit03 from '../assets/IP/molar rabbit-folder cards/03.png'
+import molarRabbit04 from '../assets/IP/molar rabbit-folder cards/04.png'
+import molarRabbit05 from '../assets/IP/molar rabbit-folder cards/05.png'
+import molarRabbit06 from '../assets/IP/molar rabbit-folder cards/06.png'
+import molarRabbit07 from '../assets/IP/molar rabbit-folder cards/07.png'
+import molarRabbit08 from '../assets/IP/molar rabbit-folder cards/08.png'
+
+import sweetHouse01 from '../assets/IP/sweet house-folder cards/01.png'
+import sweetHouse02 from '../assets/IP/sweet house-folder cards/02.png'
+import sweetHouse03 from '../assets/IP/sweet house-folder cards/03.png'
+import sweetHouse04 from '../assets/IP/sweet house-folder cards/04.png'
+import sweetHouse05 from '../assets/IP/sweet house-folder cards/05.png'
+import sweetHouse06 from '../assets/IP/sweet house-folder cards/06.png'
+import sweetHouse07 from '../assets/IP/sweet house-folder cards/07.png'
+import sweetHouse08 from '../assets/IP/sweet house-folder cards/08.png'
+
+import sweetRabbit01 from '../assets/IP/sweet rabbit-folder cards/01.png'
+import sweetRabbit02 from '../assets/IP/sweet rabbit-folder cards/02.png'
+import sweetRabbit03 from '../assets/IP/sweet rabbit-folder cards/03.png'
+import sweetRabbit04 from '../assets/IP/sweet rabbit-folder cards/04.png'
+import sweetRabbit05 from '../assets/IP/sweet rabbit-folder cards/05.png'
+import sweetRabbit06 from '../assets/IP/sweet rabbit-folder cards/06.png'
+import sweetRabbit07 from '../assets/IP/sweet rabbit-folder cards/07.png'
+import sweetRabbit08 from '../assets/IP/sweet rabbit-folder cards/08.png'
+
 export interface InnerPocketCardArt {
   src?: string
   naturalWidth: number
@@ -394,6 +448,96 @@ const LAICAI_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
 export const FOURTEENTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
   [...LAICAI_BY_ASSET_NUMBER].reverse()
 
+const MICOLE_FOX_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
+  { src: micoleFox01, ...PKG_900_1200 },
+  { src: micoleFox02, ...PKG_900_1200 },
+  { src: micoleFox03, ...PKG_900_1200 },
+  { src: micoleFox04, ...PKG_900_1200 },
+  { src: micoleFox05, ...PKG_900_1200 },
+  { src: micoleFox06, ...PKG_900_1200 },
+  { src: micoleFox07, ...PKG_900_1200 },
+  { src: micoleFox08, ...PKG_900_1200 },
+]
+
+/** Fifteenth stack folder (米酷与动友们): pocket index 7 = asset 01. */
+export const FIFTEENTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
+  [...MICOLE_FOX_BY_ASSET_NUMBER].reverse()
+
+const KIKI_BEAR_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
+  { src: kikiBear01, ...PKG_900_1200 },
+  { src: kikiBear02, ...PKG_900_1200 },
+  { src: kikiBear03, ...PKG_900_1200 },
+  { src: kikiBear04, ...PKG_900_1200 },
+  { src: kikiBear05, ...PKG_900_1200 },
+  { src: kikiBear06, ...PKG_900_1200 },
+  { src: kikiBear07, ...PKG_900_1200 },
+  { src: kikiBear08, ...PKG_900_1200 },
+]
+
+/** Sixteenth stack folder (kiki熊): pocket index 7 = asset 01. */
+export const SIXTEENTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
+  [...KIKI_BEAR_BY_ASSET_NUMBER].reverse()
+
+const XIAOLEI_BOOSTER_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
+  { src: xiaoleiBooster01, ...PKG_900_1200 },
+  { src: xiaoleiBooster02, ...PKG_900_1200 },
+  { src: xiaoleiBooster03, ...PKG_900_1200 },
+  { src: xiaoleiBooster04, ...PKG_900_1200 },
+  { src: xiaoleiBooster05, ...PKG_900_1200 },
+  { src: xiaoleiBooster06, ...PKG_900_1200 },
+  { src: xiaoleiBooster07, ...PKG_900_1200 },
+  { src: xiaoleiBooster08, ...PKG_900_1200 },
+]
+
+/** Seventeenth stack folder (小雷加速器): pocket index 7 = asset 01. */
+export const SEVENTEENTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
+  [...XIAOLEI_BOOSTER_BY_ASSET_NUMBER].reverse()
+
+const MOLAR_RABBIT_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
+  { src: molarRabbit01, ...PKG_900_1200 },
+  { src: molarRabbit02, ...PKG_900_1200 },
+  { src: molarRabbit03, ...PKG_900_1200 },
+  { src: molarRabbit04, ...PKG_900_1200 },
+  { src: molarRabbit05, ...PKG_900_1200 },
+  { src: molarRabbit06, ...PKG_900_1200 },
+  { src: molarRabbit07, ...PKG_900_1200 },
+  { src: molarRabbit08, ...PKG_900_1200 },
+]
+
+/** Eighteenth stack folder (磨牙兔): pocket index 7 = asset 01. */
+export const EIGHTEENTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
+  [...MOLAR_RABBIT_BY_ASSET_NUMBER].reverse()
+
+const SWEET_HOUSE_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
+  { src: sweetHouse01, ...PKG_900_1200 },
+  { src: sweetHouse02, ...PKG_900_1200 },
+  { src: sweetHouse03, ...PKG_900_1200 },
+  { src: sweetHouse04, ...PKG_900_1200 },
+  { src: sweetHouse05, ...PKG_900_1200 },
+  { src: sweetHouse06, ...PKG_900_1200 },
+  { src: sweetHouse07, ...PKG_900_1200 },
+  { src: sweetHouse08, ...PKG_900_1200 },
+]
+
+/** Nineteenth stack folder (香港甜心屋): pocket index 7 = asset 01. */
+export const NINETEENTH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
+  [...SWEET_HOUSE_BY_ASSET_NUMBER].reverse()
+
+const SWEET_RABBIT_BY_ASSET_NUMBER: InnerPocketCardArt[] = [
+  { src: sweetRabbit01, ...PKG_900_1200 },
+  { src: sweetRabbit02, ...PKG_900_1200 },
+  { src: sweetRabbit03, ...PKG_900_1200 },
+  { src: sweetRabbit04, ...PKG_900_1200 },
+  { src: sweetRabbit05, ...PKG_900_1200 },
+  { src: sweetRabbit06, ...PKG_900_1200 },
+  { src: sweetRabbit07, ...PKG_900_1200 },
+  { src: sweetRabbit08, ...PKG_900_1200 },
+]
+
+/** Twentieth stack folder (思味兔): pocket index 7 = asset 01. */
+export const TWENTIETH_FOLDER_INNER_POCKET_ART: readonly InnerPocketCardArt[] =
+  [...SWEET_RABBIT_BY_ASSET_NUMBER].reverse()
+
 const INNER_POCKET_ART_BY_FOLDER_INDEX: Record<number, readonly InnerPocketCardArt[]> = {
   0: FIRST_FOLDER_INNER_POCKET_ART,
   1: SECOND_FOLDER_INNER_POCKET_ART,
@@ -409,6 +553,12 @@ const INNER_POCKET_ART_BY_FOLDER_INDEX: Record<number, readonly InnerPocketCardA
   11: TWELFTH_FOLDER_INNER_POCKET_ART,
   12: THIRTEENTH_FOLDER_INNER_POCKET_ART,
   13: FOURTEENTH_FOLDER_INNER_POCKET_ART,
+  14: FIFTEENTH_FOLDER_INNER_POCKET_ART,
+  15: SIXTEENTH_FOLDER_INNER_POCKET_ART,
+  16: SEVENTEENTH_FOLDER_INNER_POCKET_ART,
+  17: EIGHTEENTH_FOLDER_INNER_POCKET_ART,
+  18: NINETEENTH_FOLDER_INNER_POCKET_ART,
+  19: TWENTIETH_FOLDER_INNER_POCKET_ART,
 }
 
 export function innerPocketArtForFolderIndex(

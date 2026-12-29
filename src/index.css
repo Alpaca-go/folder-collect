@@ -182,6 +182,22 @@ body {
   height: calc(var(--layer-h) / var(--psd-doc-h) * 100%);
 }
 
+.folder-front-cap-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.folder-cap-font-nostalgic {
+  font-family: 'SeriouslyNostalgicFnIt-Reg', 'Seriously Nostalgic', serif;
+  font-style: italic;
+  fill: #000;
+}
+
+.folder-cap-font-bellamy {
+  font-family: 'BellamyStevenson', 'Bellamy Stevenson', serif;
+}
+
 .folder-files-layout {
   --folder-files-width-scale: 0.95;
   --folder-files-hero-min-h: clamp(235px, 26dvh, 38%);
