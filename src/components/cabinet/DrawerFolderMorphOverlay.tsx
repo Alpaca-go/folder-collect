@@ -158,14 +158,13 @@ export default function DrawerFolderMorphOverlay({
 
   const clones = useMemo(
     () =>
-      folders.map(({ id, name, category }, index) => (
+      folders.map(({ id, name }, index) => (
         <div
           key={id}
           ref={(el) => {
             cloneRefs.current[index] = el
           }}
           className="drawer-folder-morph-clone"
-          data-folder-category={category}
           style={{
             width: FOLDER_DESIGN.width,
             height: FOLDER_DESIGN.height,

@@ -29,11 +29,6 @@ const FRONT_STACK_SHADOW_SOFT = 'drop-shadow(2px 5px 7px rgb(var(--paper-shadow)
 
 export type FolderPanelShadow = 'off' | 'default' | 'soft'
 
-// Tint the stock before compositing the shadow so all folders share the same light.
-function paperFilter(shadow?: string) {
-  return shadow ? `var(--folder-paper-tint,) ${shadow}` : 'var(--folder-paper-tint, none)'
-}
-
 function backPanelFilter(shadow: FolderPanelShadow) {
   if (shadow === 'default') return BACK_PANEL_SHADOW
   if (shadow === 'soft') return BACK_PANEL_SHADOW_SOFT
@@ -70,7 +65,7 @@ export function FolderPanelBack({
         className="folder-panel-layer"
         style={{
           ...layerCssVars(FOLDER_PSD_LAYERS.back),
-          filter: paperFilter(backPanelFilter(panelShadow)),
+          filter: backPanelFilter(panelShadow),
           clipPath: flapOpen ? `inset(0 0 ${FOLDER_BACK_FLAP_OPEN_BOTTOM_INSET} 0)` : undefined,
         }}
       />
@@ -115,7 +110,7 @@ export function FolderPanelFront({
           className="folder-panel-layer"
           style={{
             ...layerCssVars(FOLDER_PSD_LAYERS.front),
-            filter: paperFilter(frontStackFilter(stackShadow)),
+            filter: frontStackFilter(stackShadow),
           }}
         />
       )}
