@@ -105,7 +105,7 @@ export default function ProfileDeckStack({
     }
   }, [homeIntroKey])
 
-  const finishInnerCard01Intro = (event: AnimationEvent<HTMLImageElement>) => {
+  const finishInnerCard01Intro = (event: AnimationEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return
     if (event.animationName !== 'profile-deck-inner-card-01-intro-props') return
     const img = event.currentTarget
@@ -205,22 +205,19 @@ export default function ProfileDeckStack({
                   className="profile-deck-layer profile-deck-layer--tilt-minus-2 profile-deck-layer--folder-face-slot"
                   style={layerStyle}
                 >
-                  <img
-                    src={LAYER_SRC.folderFace}
-                    alt=""
-                    draggable={false}
+                  <div
                     className={`profile-deck-layer__raster profile-deck-layer--folder-face${folderFaceOpen ? ' profile-deck-layer--folder-face--open' : ''}`}
-                  />
+                  >
+                    <img className="profile-deck-cover" src={LAYER_SRC.folderFace} alt="" draggable={false} />
+                    <img className="profile-deck-lining" src={folderBottomUrl} alt="" draggable={false} />
+                  </div>
                 </div>
               )
             }
 
             return (
-              <img
+              <div
                 key={key === 'innerCard01' ? `innerCard01-${homeIntroKey}` : key}
-                src={LAYER_SRC[key]}
-                alt=""
-                draggable={false}
                 className={`profile-deck-layer${key === 'innerCard01' ? ' profile-deck-layer--inner-card-01' : ''}${LAYER_TILT_MINUS_2.has(key) ? ' profile-deck-layer--tilt-minus-2' : ''}${LAYER_TILT_MINUS_1.has(key) ? ' profile-deck-layer--tilt-minus-1' : ''}${LAYER_TILT_PLUS_1.has(key) ? ' profile-deck-layer--tilt-plus-1' : ''}${isInnerCard ? ' profile-deck-layer--inner-card' : ''}`}
                 style={layerStyle}
                 onAnimationEnd={key === 'innerCard01' ? finishInnerCard01Intro : undefined}
@@ -237,7 +234,14 @@ export default function ProfileDeckStack({
                     onUndock?.()
                   }
                 }}
-              />
+              >
+                <img
+                  className="profile-deck-layer__raster pointer-events-none"
+                  src={LAYER_SRC[key]}
+                  alt=""
+                  draggable={false}
+                />
+              </div>
             )
           })}
         </div>
