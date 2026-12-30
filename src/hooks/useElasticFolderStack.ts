@@ -104,17 +104,6 @@ export function useElasticFolderStack({
     scrollOnly: boolean
   } | null>(null)
 
-  const getStackElement = useCallback(() => {
-    return containerRef.current?.querySelector<HTMLElement>('#cards-stack') ?? null
-  }, [containerRef])
-
-  const setDraggingVisual = useCallback(
-    (active: boolean) => {
-      getStackElement()?.classList.toggle('is-elastic-dragging', active)
-    },
-    [getStackElement],
-  )
-
   const cancelScheduledMove = useCallback(() => {
     if (frameRef.current !== null) {
       cancelAnimationFrame(frameRef.current)
@@ -138,12 +127,11 @@ export function useElasticFolderStack({
     if (!enabled) {
       stopAnimations()
       cancelScheduledMove()
-      setDraggingVisual(false)
       resetOffsets()
       dragRef.current = createInitialDragState()
       suppressClickRef.current = false
     }
-  }, [cancelScheduledMove, enabled, resetOffsets, setDraggingVisual, stopAnimations])
+  }, [cancelScheduledMove, enabled, resetOffsets, stopAnimations])
 
   const computeStrength = useCallback((velocityY: number) => {
     const speedRatio = Math.min(Math.abs(velocityY) / 1400, 1)
@@ -304,7 +292,6 @@ export function useElasticFolderStack({
       }
 
       drag.dragMoved = true
-      if (!drag.scrollOnly) setDraggingVisual(true)
       scheduleMove(
         deltaY,
         drag.velocityY,
@@ -313,7 +300,7 @@ export function useElasticFolderStack({
         drag.scrollOnly,
       )
     },
-    [scheduleMove, setDraggingVisual],
+    [scheduleMove],
   )
 
   const endDrag = useCallback(
@@ -326,7 +313,6 @@ export function useElasticFolderStack({
       }
 
       cancelScheduledMove()
-      setDraggingVisual(false)
 
       if (drag.dragMoved) {
         suppressClickRef.current = true
@@ -338,7 +324,7 @@ export function useElasticFolderStack({
 
       dragRef.current = createInitialDragState()
     },
-    [applyMomentum, cancelScheduledMove, releaseElasticOffsets, resetOffsets, setDraggingVisual],
+    [applyMomentum, cancelScheduledMove, releaseElasticOffsets, resetOffsets],
   )
 
   const onPointerUp = useCallback(

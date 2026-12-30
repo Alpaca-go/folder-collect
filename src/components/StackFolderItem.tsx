@@ -82,7 +82,7 @@ export default function StackFolderItem({
 
   useMotionValueEvent(elasticOffset, 'change', (latest) => {
     if (wrapperRef.current) {
-      wrapperRef.current.style.transform = `translate3d(0, ${latest}px, 0)`
+      wrapperRef.current.style.transform = `translateY(${latest}px)`
     }
   })
 

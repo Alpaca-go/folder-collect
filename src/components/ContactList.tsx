@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { contacts } from '../data/contacts'
-import { type FolderMode } from './FolderCard'
+import { INACTIVE_DIVE_Y, type FolderMode } from './FolderCard'
 import StackFolderItem from './StackFolderItem'
 import type { PileFocusScrimState } from './FolderInnerCards'
 import { useElasticFolderStack } from '../hooks/useElasticFolderStack'
@@ -20,6 +20,7 @@ import {
   SPREAD_PROMOTE,
   innerCardPocketFlapStartMs,
   innerCardsForProjectId,
+  innerPocketTrioCount,
   innerPocketSpreadCount,
 } from '../config/folderDesign'
 import { spreadClusterOriginFromHost } from '../utils/pocketCardGeometry'
@@ -75,6 +76,7 @@ export default function ContactList({
   showHomeHero = false,
 }: ContactListProps) {
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [exitIds, setExitIds] = useState<Set<string>>(() => new Set())
   const [listScrolled, setListScrolled] = useState(false)
   /** Drives close animation after activeId clears so scroll/taps unlock while the folder animates shut. */
   const [closingId, setClosingId] = useState<string | null>(null)
@@ -269,6 +271,30 @@ export default function ContactList({
     const container = scrollRef.current
     if (!container) return
 
+    // Only sheets that can cross the viewport during the dive need a spring.
+    // Keep every layout slot, including the sheets above a scrolled viewport.
+    const viewport = container.getBoundingClientRect()
+    const visible = new Set<string>()
+    for (const sheet of container.querySelectorAll<HTMLElement>('[data-project-id]')) {
+      const rect = sheet.getBoundingClientRect()
+      const margin = 40
+      if (rect.top < viewport.bottom + margin && rect.bottom + INACTIVE_DIVE_Y > viewport.top - margin) {
+        visible.add(sheet.dataset.projectId!)
+      }
+    }
+    setExitIds(visible)
+
+    // Pocket order is back to front. Start the visible trio before the other
+    // sheets mount, without prefetching anything during a scroll or loading MP4s.
+    const trio = innerPocketTrioCount(innerCardsForProjectId(id))
+    for (const art of innerPocketArtForProjectId(id).slice(-trio).reverse()) {
+      if (!art.src) continue
+      const image = new Image()
+      image.fetchPriority = 'high'
+      image.src = art.src
+      void image.decode().catch(() => { /* The mounted img still handles loading. */ })
+    }
+
     resetDockState()
     setCenterOffsetY(folderOffsetToViewportCenter(container, element))
     setActiveId(id)
@@ -323,7 +349,7 @@ export default function ContactList({
     }
 
     if (closePhase === 'revealing') return 'revealing'
-    return 'inactive'
+    return exitIds.has(id) ? 'inactive' : 'offscreen'
   }
 
   const activeIndex = focusedFolderId

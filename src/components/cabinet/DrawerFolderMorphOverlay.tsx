@@ -197,7 +197,7 @@ export default function DrawerFolderMorphOverlay({
       data-active={active || undefined}
       aria-hidden="true"
     >
-      {clones}
+      {active && clones}
     </div>
   )
 }

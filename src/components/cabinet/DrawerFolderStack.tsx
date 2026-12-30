@@ -22,7 +22,7 @@ export default function DrawerFolderStack({
   onFolderCloseComplete,
   onFoldersReady,
 }: DrawerFolderStackProps) {
-  const [liftMs, setLiftMs] = useState(0)
+  const [liftMs, setLiftMs] = useState(doorOpen && doorPull === 1 ? DRAWER_FOLDER_LIFT_MS : 0)
   const [sinkMs, setSinkMs] = useState(0)
   const onCloseCompleteRef = useRef(onFolderCloseComplete)
   onCloseCompleteRef.current = onFolderCloseComplete
@@ -60,31 +60,30 @@ export default function DrawerFolderStack({
   }, [lifted, onFoldersReady])
 
   return (
-    <g className="drawer-folders-layer" aria-hidden={doorPull < 0.05}>
+    <div className="drawer-folders-layer" hidden={doorPull < 0.05}>
       {DRAWER_FOLDER_SLOTS.map((slot, index) => (
-        <foreignObject
+        <div
           key={slot.id}
-          x={slot.x}
-          y={drawerFolderY(index, liftMs, sinkMs)}
-          width={slot.width}
-          height={slot.height}
           className="drawer-folder-slot"
-          xmlns="http://www.w3.org/1999/xhtml"
+          style={{
+            left: slot.x,
+            top: drawerFolderY(index, liftMs, sinkMs),
+            width: slot.width,
+            height: slot.height,
+          }}
         >
-          <div className="drawer-folder-slot-hit">
-            <DrawerMiniFolder
-              name={slot.name}
-              projectId={slot.id}
-              volumeNumber={volumeNumberForProjectId(slot.id)}
-              stackIndex={index}
-              width={slot.width}
-              rotateX={slot.rotateX}
-              scale={slot.scale}
-              isLast={index === DRAWER_FOLDER_SLOTS.length - 1}
-            />
-          </div>
-        </foreignObject>
+          <DrawerMiniFolder
+            name={slot.name}
+            projectId={slot.id}
+            volumeNumber={volumeNumberForProjectId(slot.id)}
+            stackIndex={index}
+            width={slot.width}
+            rotateX={slot.rotateX}
+            scale={slot.scale}
+            isLast={index === DRAWER_FOLDER_SLOTS.length - 1}
+          />
+        </div>
       ))}
-    </g>
+    </div>
   )
 }

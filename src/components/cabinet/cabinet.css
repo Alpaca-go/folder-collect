@@ -1,5 +1,4 @@
-/* Full-page backdrop replaces the PSD-positioned layer inside the diagram. */
-.cabinet-home .cabinet-raster-layer--background {
+.cabinet-home:not([data-art-state="ready"]) :is(.cabinet-home-stage, .profile-deck-overlay) {
   display: none;
 }
 
@@ -279,15 +278,6 @@
 }
 
 @media (max-width: 520px) {
-  .cabinet-home .cabinet-raster-stage {
-    isolation: isolate;
-    transform: translateZ(0);
-  }
-
-  .cabinet-drawer-motion {
-    will-change: auto;
-  }
-
   .profile-deck-overlay {
     /* dvh jumps when the mobile browser chrome hides — keep peek/exit in ch-units. */
     --profile-deck-peek: clamp(
@@ -657,10 +647,6 @@
   pointer-events: none;
 }
 
-.cabinet-raster-layer--background {
-  z-index: 0;
-}
-
 .cabinet-raster-layer--static {
   z-index: 1;
 }
@@ -709,7 +695,6 @@
   height: 100%;
   pointer-events: none;
   z-index: 2;
-  will-change: transform;
 }
 
 .cabinet-drawer-motion--front-shadow {
@@ -745,11 +730,6 @@
   outline-offset: 4px;
 }
 
-.drawer-folders-suppressed {
-  opacity: 0;
-  pointer-events: none;
-}
-
 .folder-stack-measure-root,
 .folder-stack-measure-root * {
   visibility: hidden !important;
@@ -760,50 +740,26 @@
   pointer-events: all;
 }
 
-/* Fixed clip window — does not move with the drawer group */
-.drawer-folder-clip-mask {
+.drawer-folder-clip-mask-inner {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  width: 100%;
   overflow: hidden;
   pointer-events: none;
-}
-
-.drawer-folder-clip-mask-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
 }
 
 .drawer-folder-clip-content {
   position: absolute;
   left: 0;
   top: 0;
-  width: 460px;
-  height: 757px;
-  margin-top: -276px;
+  transform-origin: top left;
   line-height: normal;
 }
 
-.drawer-folder-clip-svg {
-  display: block;
-  overflow: visible;
-}
-
-.drawer-folders-layer {
-  pointer-events: none;
-}
-
-.drawer-folders-layer[aria-hidden="true"] {
-  visibility: hidden;
-}
-
 .drawer-folder-slot {
-  overflow: visible;
+  position: absolute;
   container-type: inline-size;
-}
-
-.drawer-folder-slot-hit {
-  width: 100%;
-  height: 100%;
 }
 
 .drawer-folder-morph-overlay {
@@ -827,14 +783,10 @@
   transform-origin: 0 0;
   overflow: visible;
   container-type: inline-size;
-  will-change: transform;
-  backface-visibility: hidden;
 }
 
 .drawer-folder-morph-clone .drawer-mini-folder {
   overflow: visible;
-  will-change: transform;
-  backface-visibility: hidden;
 }
 
 .drawer-folder-morph-clone .drawer-mini-folder-back,

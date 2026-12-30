@@ -5,49 +5,22 @@ import {
 } from './pocketCardGeometry'
 
 /**
- * Pocket cards rotate around `0% 100%`; portaled spread uses `50% 50%`.
- * Bounding-box top-left is not interchangeable — iterate to match painted pixels.
+ * Match the top left of the painted pocket card when changing its pivot to
+ * the center. A rotated rectangle extends equally on either side of the pivot.
+ * Compute those extents without inserting a probe and forcing layout per card.
  */
-export function screenFixedPoseFromPocketCard(
-  el: HTMLElement,
-  transformOrigin = '50% 50%',
-): ScreenFixedPose {
+export function screenFixedPoseFromPocketCard(el: HTMLElement): ScreenFixedPose {
   const target = el.getBoundingClientRect()
   const rotate = rotationDegFromTransform(getComputedStyle(el).transform)
   const { width, height } = pocketCardVisualBoxSize(el)
-
-  const tempHost = document.createElement('div')
-  tempHost.setAttribute('aria-hidden', 'true')
-  tempHost.style.cssText = 'position:fixed;inset:0;pointer-events:none;visibility:hidden;'
-  document.body.appendChild(tempHost)
-
-  const probe = document.createElement('div')
-  probe.style.boxSizing = 'border-box'
-  tempHost.appendChild(probe)
-
-  let left = target.left
-  let top = target.top
-
-  const apply = () => {
-    probe.style.position = 'fixed'
-    probe.style.margin = '0'
-    probe.style.left = `${left}px`
-    probe.style.top = `${top}px`
-    probe.style.width = `${width}px`
-    probe.style.height = `${height}px`
-    probe.style.transformOrigin = transformOrigin
-    probe.style.transform = rotate !== 0 ? `rotate(${rotate}deg)` : 'none'
-  }
-
-  try {
-    for (let pass = 0; pass < 8; pass++) {
-      apply()
-      const painted = probe.getBoundingClientRect()
-      left += target.left - painted.left
-      top += target.top - painted.top
-    }
-    return { left, top, rotate, width, height }
-  } finally {
-    tempHost.remove()
+  const radians = rotate * Math.PI / 180
+  const cos = Math.abs(Math.cos(radians))
+  const sin = Math.abs(Math.sin(radians))
+  return {
+    left: target.left + (width * cos + height * sin - width) / 2,
+    top: target.top + (width * sin + height * cos - height) / 2,
+    rotate,
+    width,
+    height,
   }
 }

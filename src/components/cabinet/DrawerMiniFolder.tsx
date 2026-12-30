@@ -5,7 +5,7 @@ import {
 } from '../../config/folderDesign'
 import { stackLayerHorizontallyFlipped } from '../../utils/folderMorph'
 import FolderStackLabel from '../FolderStackLabel'
-import { FolderPanelBack, FolderPanelFront, type FolderPanelShadow } from '../FolderPanelLayers'
+import { FolderPanelBack, FolderPanelFront } from '../FolderPanelLayers'
 
 interface DrawerMiniFolderProps {
   name: string
@@ -19,7 +19,7 @@ interface DrawerMiniFolderProps {
   transformOriginY?: number
   liftY?: number
   isLast?: boolean
-  /** Morph overlay: lighter single-filter shadows and container-sized labels. */
+  /** Morph overlay: container-sized labels. */
   morphOverlay?: boolean
   /** Morph overlay: 3D transform is driven on the root via rAF (not React state). */
   folderRootRef?: Ref<HTMLDivElement>
@@ -42,14 +42,6 @@ function DrawerMiniFolder({
 }: DrawerMiniFolderProps) {
   const labelDesignPx = FOLDER_DESIGN.labelFontSize
   const labelFontSizePx = (width / FOLDER_DESIGN.width) * labelDesignPx
-  const panelShadow: FolderPanelShadow = morphOverlay ? 'soft' : 'default'
-  const stackShadow: FolderPanelShadow = morphOverlay
-    ? isLast
-      ? 'off'
-      : 'soft'
-    : !isLast
-      ? 'default'
-      : 'off'
   const stackFlipped = stackLayerHorizontallyFlipped(stackIndex)
 
   const labelFontSize = morphOverlay
@@ -68,13 +60,11 @@ function DrawerMiniFolder({
       }}
     >
       <div className="drawer-mini-folder-back">
-        <FolderPanelBack projectId={projectId} panelShadow={panelShadow} flipped={stackFlipped} />
+        <FolderPanelBack projectId={projectId} flipped={stackFlipped} />
       </div>
       <div className="drawer-mini-folder-front">
         <FolderPanelFront
-          stackShadow={stackShadow}
-          flipped={stackFlipped}
-          frontCapArt
+          shadow={!isLast}
           projectId={projectId}
           volumeNumber={volumeNumber}
         />

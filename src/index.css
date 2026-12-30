@@ -99,10 +99,6 @@ body {
   overflow: visible;
 }
 
-[data-purpose='contact-card'][data-folder-lifted] .folder-panel-layer {
-  transform: translateZ(0);
-}
-
 .app-cabinet-backdrop {
   position: absolute;
   left: 0;
@@ -128,6 +124,8 @@ body {
 }
 
 [data-purpose='title-slot'] {
+  /* Retain the title surface when the list switches from scrolling to focus. */
+  will-change: opacity;
   transition: opacity 280ms ease-out;
 }
 
@@ -154,17 +152,8 @@ body {
 }
 
 .elastic-folder-wrapper {
-  transform: translate3d(0, 0, 0);
-}
-
-#cards-stack.is-elastic-dragging .elastic-folder-wrapper {
-  will-change: transform;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-}
-
-#cards-stack.is-elastic-dragging [data-purpose='contact-card'] {
-  isolation: isolate;
+  /* Keep stack order stable without promoting every folder on pointer-down. */
+  transform: translateY(0);
 }
 
 .folder-panel-stage {
@@ -172,23 +161,6 @@ body {
   width: 100%;
   height: 100%;
   overflow: visible;
-  pointer-events: none;
-}
-
-.folder-panel-layer {
-  position: absolute;
-  display: block;
-  max-width: none;
-  object-fit: fill;
-  left: calc(var(--layer-x) / var(--psd-doc-w) * 100%);
-  top: calc(var(--layer-y) / var(--psd-doc-h) * 100%);
-  width: calc(var(--layer-w) / var(--psd-doc-w) * 100%);
-  height: calc(var(--layer-h) / var(--psd-doc-h) * 100%);
-}
-
-.folder-front-cap-wrap {
-  position: absolute;
-  inset: 0;
   pointer-events: none;
 }
 

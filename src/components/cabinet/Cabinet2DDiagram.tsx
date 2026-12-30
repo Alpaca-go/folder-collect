@@ -10,7 +10,7 @@ import {
 import {
   CABINET2_VIEW,
   DRAWER_DOOR,
-  DRAWER_INTERIOR_CLIP_D,
+  DRAWER_TRAVEL_Y,
   doorOffsetY,
   folderClipRect,
   drawerInteriorRasterClipInset,
@@ -18,7 +18,6 @@ import {
 } from './cabinet2Layout'
 import { PSD_DOC, PSD_LAYERS } from './cabinetImageLayout'
 import { CABINET_SHADOW_LAYERS, drawerFrontCtaTopPct } from './cabinetShadowImageLayout'
-import cabinetBackgroundUrl from '../../web-assets/cabinet/cabinet-background.webp'
 import cabinetStaticShadowUrl from '../../web-assets/cabinet/cabinet-static-shadow.webp'
 import cabinetStaticShadow2Url from '../../web-assets/cabinet/cabinet-static-shadow-2.webp'
 import drawerFrontShadowUrl from '../../web-assets/cabinet/drawer-front-shadow.webp'
@@ -124,7 +123,7 @@ function useAnimatedPull(open: boolean) {
   return pull
 }
 
-function useDrawerTranslateY(stageRef: RefObject<HTMLDivElement | null>, doorY: number) {
+function useStageUnit(stageRef: RefObject<HTMLDivElement | null>) {
   const [stageHeight, setStageHeight] = useState(0)
 
   useLayoutEffect(() => {
@@ -137,7 +136,7 @@ function useDrawerTranslateY(stageRef: RefObject<HTMLDivElement | null>, doorY: 
     return () => ro.disconnect()
   }, [stageRef])
 
-  return ((doorY - doorOffsetY(1)) / CABINET2_VIEW.h) * stageHeight
+  return stageHeight / CABINET2_VIEW.h
 }
 
 export type CabinetMode = 'home' | 'away' | 'closing'
@@ -164,7 +163,8 @@ export default function Cabinet2DDiagram({
   const holdOpenShadowWhileClosing = !doorOpen && doorPullTarget > 0
   const doorPull = useAnimatedPull(doorPullTarget > 0)
   const doorY = doorOffsetY(doorPull)
-  const doorTranslatePx = useDrawerTranslateY(stageRef, doorY)
+  const unit = useStageUnit(stageRef)
+  const doorTranslatePx = (doorY - DRAWER_TRAVEL_Y) * unit
   const folderClip = folderClipRect(doorY)
   const interiorClip = drawerInteriorRasterClipInset(doorY)
   const doorBusy = mode !== 'home' || !foldersSettled || doorPull !== doorPullTarget
@@ -234,13 +234,6 @@ export default function Cabinet2DDiagram({
     >
       <div ref={stageRef} className="cabinet-raster-stage">
         <div
-          className="cabinet-raster-layer cabinet-raster-layer--background"
-          style={layerStyle(CABINET_SHADOW_LAYERS.background)}
-        >
-          <img src={cabinetBackgroundUrl} alt="" draggable={false} />
-        </div>
-
-        <div
           className="cabinet-raster-layer cabinet-raster-layer--static-shadow"
           style={layerStyle(CABINET_SHADOW_LAYERS.cabinetStaticShadow)}
         >
@@ -286,51 +279,39 @@ export default function Cabinet2DDiagram({
           </div>
         </div>
 
+        {/* Keep HTML sheets out of SVG foreignObject tiles during the moving clip. */}
+        <div
+          className="drawer-folder-clip-mask-inner"
+          style={{
+            top: `${folderClip.y / CABINET2_VIEW.h * 100}%`,
+            height: `${folderClip.height / CABINET2_VIEW.h * 100}%`,
+          }}
+          aria-hidden
+        >
+          <div
+            className="drawer-folder-clip-content"
+            style={{
+              width: CABINET2_VIEW.w,
+              height: CABINET2_VIEW.h,
+              transform: `scale(${unit}) translateY(${doorY - DRAWER_TRAVEL_Y}px)`,
+            }}
+          >
+            {mode !== 'away' && (
+              <DrawerFolderStack
+                doorPull={doorPull}
+                doorOpen={doorOpen}
+                onFolderCloseComplete={() => setFoldersSettled(true)}
+                onFoldersReady={mode === 'home' ? onFoldersReady : undefined}
+              />
+            )}
+          </div>
+        </div>
+
         <svg
           className="cabinet-interaction-svg"
           viewBox={`0 0 ${CABINET2_VIEW.w} ${CABINET2_VIEW.h}`}
           overflow="visible"
         >
-          <defs>
-            <clipPath id="drawer-interior-clip" clipPathUnits="userSpaceOnUse">
-              <path clipRule="evenodd" d={DRAWER_INTERIOR_CLIP_D} />
-            </clipPath>
-          </defs>
-
-          <g clipPath="url(#drawer-interior-clip)">
-            <foreignObject
-              id="drawer-folder-clip-mask"
-              className="drawer-folder-clip-mask"
-              x={folderClip.x}
-              y={folderClip.y}
-              width={folderClip.width}
-              height={folderClip.height}
-            >
-              <div
-                className={`drawer-folder-clip-mask-inner${mode === 'away' ? ' drawer-folders-suppressed' : ''}`}
-              >
-                <div
-                  className="drawer-folder-clip-content"
-                  style={{ transform: `translateY(${doorY}px)` }}
-                >
-                  <svg
-                    className="drawer-folder-clip-svg"
-                    viewBox={`0 0 ${CABINET2_VIEW.w} ${CABINET2_VIEW.h}`}
-                    width={CABINET2_VIEW.w}
-                    height={CABINET2_VIEW.h}
-                  >
-                    <DrawerFolderStack
-                      doorPull={doorPull}
-                      doorOpen={doorOpen}
-                      onFolderCloseComplete={() => setFoldersSettled(true)}
-                      onFoldersReady={mode === 'home' ? onFoldersReady : undefined}
-                    />
-                  </svg>
-                </div>
-              </div>
-            </foreignObject>
-          </g>
-
           <g
             transform={`translate(0 ${doorY})`}
             className="cabinet-door-hit"

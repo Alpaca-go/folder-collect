@@ -24,13 +24,13 @@ type PocketSpreadPhase = 'hold' | 'centerSpin' | 'gather' | 'settled' | 'retract
 
 const FOLDER_ROTATE_X = -40
 const FOLDER_PERSPECTIVE = 1200
-const INACTIVE_DIVE_Y = 200
+export const INACTIVE_DIVE_Y = 200
 const STACK_SCALE = 0.965
 const ACTIVE_SCALE = 0.9
 const ACTIVE_ROTATE_X = -6
 const ACTIVE_FLAP_ROTATE_X = -36
 
-export type FolderMode = 'default' | 'active' | 'inactive' | 'closing' | 'returning' | 'revealing'
+export type FolderMode = 'default' | 'active' | 'inactive' | 'offscreen' | 'closing' | 'returning' | 'revealing'
 
 interface FolderCardProps {
   projectId: string
@@ -138,12 +138,15 @@ export default function FolderCard({
     }
   }, [frontFlapOpen, mode])
   const revealDelaySec = revealDelay / 1000
+  // Keep opacity's final value in CSS throughout the transition. Handing it
+  // back from a finished Web Animation can expose the old value for a frame.
+  const faded = mode === 'inactive' || mode === 'offscreen'
+  const fadeMs = mode === 'inactive' ? 480 : mode === 'revealing' ? 320 : mode === 'default' ? 420 : 350
   const folderLifted = isCentered || folderDocked
-  const usePanelShadow = folderLifted || !frontFlapOpen
   const useStackShadow = (folderLifted || !frontFlapOpen) && (!isLast || folderLifted)
   const stackFlipped = stackLayerHorizontallyFlipped(stackIndex)
   const stackScale =
-    isCentered ? ACTIVE_SCALE : mode === 'inactive' ? STACK_SCALE * 0.92 : STACK_SCALE
+    isCentered ? ACTIVE_SCALE : faded ? STACK_SCALE * 0.92 : STACK_SCALE
   const canOpenFromStack = mode === 'default' || mode === 'revealing'
   const pocketViewportPinY =
     folderDocked && dockPinBaselineY != null ? -(centerOffsetY - dockPinBaselineY) : 0
@@ -182,12 +185,11 @@ export default function FolderCard({
               ? 0
               : INACTIVE_DIVE_Y
             : 0,
-        opacity: mode === 'inactive' ? 0 : 1,
         rotateX: isCentered ? ACTIVE_ROTATE_X : FOLDER_ROTATE_X,
         scaleX: stackScale,
         scaleY: stackScale,
       }}
-      transition={{
+      transition={mode === 'offscreen' ? { duration: 0 } : {
         y: centerYSyncUndock
           ? {
               type: 'tween',
@@ -219,19 +221,18 @@ export default function FolderCard({
           damping: mode === 'returning' ? 32 : mode === 'revealing' ? 24 : mode === 'active' ? 28 : 32,
           delay: mode === 'revealing' ? revealDelaySec : 0,
         },
-        opacity: {
-          duration: mode === 'revealing' ? 0.32 : mode === 'inactive' ? 0.48 : mode === 'default' ? 0.42 : 0.35,
-          ease: 'easeOut',
-          delay: mode === 'revealing' ? revealDelaySec : 0,
-        },
       }}
       style={{
+        opacity: faded ? 0 : 1,
+        transition: mode === 'offscreen'
+          ? 'none'
+          : `opacity ${fadeMs}ms ease-out ${mode === 'revealing' ? revealDelay : 0}ms`,
         zIndex: isCentered || mode === 'returning' ? 100 : stackZIndexForIndex(stackIndex),
         transformPerspective: FOLDER_PERSPECTIVE,
         transformOrigin: '50% 0%',
         overflow: mode === 'active' || mode === 'closing' ? 'visible' : undefined,
         pointerEvents:
-          mode === 'inactive' || mode === 'closing' || mode === 'returning' ? 'none' : 'auto',
+          faded || mode === 'closing' || mode === 'returning' ? 'none' : 'auto',
         aspectRatio: FOLDER_ASPECT_RATIO,
       }}
     >
@@ -255,7 +256,6 @@ export default function FolderCard({
         <FolderPanelBack
           projectId={projectId}
           flapOpen={backFlapClipOpen}
-          panelShadow={usePanelShadow ? 'default' : 'off'}
           flipped={stackFlipped}
         />
         <FolderStackLabel name={name} flipped={stackFlipped} />
@@ -305,10 +305,8 @@ export default function FolderCard({
       <motion.div
         className="folder-panel-front pointer-events-none absolute inset-0 z-20"
         style={{
-          transformPerspective: FOLDER_PERSPECTIVE,
+          transformPerspective: folderLifted ? FOLDER_PERSPECTIVE : undefined,
           transformOrigin: '50% 100%',
-          transformStyle: 'preserve-3d',
-          backfaceVisibility: 'hidden',
         }}
         animate={{ rotateX: frontFlapOpen ? ACTIVE_FLAP_ROTATE_X : 0 }}
         transition={
@@ -330,9 +328,7 @@ export default function FolderCard({
         }}
       >
         <FolderPanelFront
-          stackShadow={useStackShadow ? 'default' : 'off'}
-          flipped={stackFlipped}
-          frontCapArt
+          shadow={useStackShadow}
           projectId={projectId}
           volumeNumber={volumeNumber}
         />

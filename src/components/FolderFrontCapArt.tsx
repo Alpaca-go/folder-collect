@@ -1,4 +1,3 @@
-import capRasterUrl from '../web-assets/folder type/jiuzhou-folder-cap-raster.webp'
 import FolderPaper from './FolderPaper'
 import {
   categoryAccentFill,
@@ -26,9 +25,10 @@ function capWideSpacing(text: string): string {
 interface FolderFrontCapArtProps {
   projectId: string
   volumeNumber: number
+  shadow: boolean
 }
 
-export default function FolderFrontCapArt({ projectId, volumeNumber }: FolderFrontCapArtProps) {
+export default function FolderFrontCapArt({ projectId, volumeNumber, shadow }: FolderFrontCapArtProps) {
   const geo = cap20GeometryForVolume(volumeNumber)
   const flipSubstrate = cap20FlipSubstrateForVolume(volumeNumber)
   const category = projectCategoryForId(projectId)
@@ -52,8 +52,8 @@ export default function FolderFrontCapArt({ projectId, volumeNumber }: FolderFro
       }}
       aria-hidden
     >
-      <svg className="block h-full w-full" viewBox={`0 0 ${layer.w} ${layer.h}`} preserveAspectRatio="none">
-        <FolderPaper src={capRasterUrl} layer={layer} accent={accentFill} flipped={flipSubstrate} />
+      <FolderPaper side="front" projectId={projectId} flipped={flipSubstrate} shadow={shadow} />
+      <svg className="absolute inset-0 block h-full w-full" viewBox={`0 0 ${layer.w} ${layer.h}`} preserveAspectRatio="none">
         <rect
           x={geo.signPanel.x}
           y={geo.signPanel.y}

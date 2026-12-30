@@ -221,7 +221,7 @@ export function applyMorphCloneFrame(
   // Keep the artwork at design size. Resizing its CSS box would reflow every SVG and label.
   const sx = layout.width / FOLDER_DESIGN.width
   const sy = layout.height / FOLDER_DESIGN.height
-  cloneEl.style.transform = `translate3d(${layout.left}px, ${layout.top}px, 0) scale(${sx}, ${sy})`
+  cloneEl.style.transform = `translate(${layout.left}px, ${layout.top}px) scale(${sx}, ${sy})`
 
   // Compensate the local perspective for the outer Y scale so the projected corners still match.
   folderEl.style.transform = `translateY(${layout.liftY}%) perspective(${layout.perspective / sy}px) rotateX(${layout.rotateX}deg) scale(${layout.scale})`

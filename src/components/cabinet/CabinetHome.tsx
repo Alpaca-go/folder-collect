@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useTransform, type MotionValue } from 'framer-motion'
 import type { CabinetMode } from './Cabinet2DDiagram'
 import cabinetBackgroundUrl from '../../web-assets/cabinet/cabinet-background.webp'
+import mobileBackgroundUrl from '../../web-assets/surfaces/mobile-background.webp'
 import CabinetBox from './CabinetBox'
 import CabinetHomeHero from './CabinetHomeHero'
 import ProfileDeckStack from './ProfileDeckStack'
@@ -23,6 +24,38 @@ export default function CabinetHome({
   const PROFILE_DECK_EXIT_UNMOUNT_MS = 560
   const showProfileDeck = mode === 'home'
   const portfolioOpacity = useTransform(cabinetOpacity, value => 1 - value)
+  const homeRef = useRef<HTMLDivElement>(null)
+  const [artState, setArtState] = useState<'loading' | 'ready' | 'failed'>('loading')
+
+  // Don't expose the empty cabinet or start the drawer until its layers are decoded.
+  useEffect(() => {
+    const home = homeRef.current
+    if (!home || artState !== 'loading') return
+    let cancelled = false
+    const images = [...home.querySelectorAll<HTMLImageElement>('img')]
+    const unique = new Map(images.map(img => [img.currentSrc || img.src, img]))
+    const timeout = window.setTimeout(() => setArtState('failed'), 15000)
+    async function prepare(img: HTMLImageElement) {
+      try {
+        await img.decode()
+      } catch {
+        if (cancelled) return
+        // Retry all instances of a shared texture together after a transient failure.
+        for (const other of images) {
+          if (other.src === img.src && !other.naturalWidth) other.src = img.src
+        }
+        await img.decode()
+      }
+    }
+    Promise.all([...unique.values()].map(prepare)).then(
+      () => { if (!cancelled) setArtState('ready') },
+      () => { if (!cancelled) setArtState('failed') },
+    )
+    return () => {
+      cancelled = true
+      window.clearTimeout(timeout)
+    }
+  }, [artState])
 
   const [profileDeckDocked, setProfileDeckDocked] = useState(true)
   const [profileDeckExiting, setProfileDeckExiting] = useState(false)
@@ -92,16 +125,28 @@ export default function CabinetHome({
 
   return (
     <div
+      ref={homeRef}
+      data-art-state={artState}
       className={`cabinet-home relative h-full min-h-0 w-full flex-1${showProfileDeck ? ' cabinet-home--profile-deck' : ' cabinet-home--transitioning'}${profileDeckDocked ? ' cabinet-home--profile-deck-docked' : ''}`}
     >
-      <div className="app-cabinet-backdrop" aria-hidden>
+      <picture className="app-cabinet-backdrop" aria-hidden>
+        <source media="(max-width: 600px)" srcSet={mobileBackgroundUrl} />
         <img src={cabinetBackgroundUrl} alt="" draggable={false} />
-      </div>
+      </picture>
 
       {mode === 'away' && (
         <motion.div className="portfolio-backdrop" aria-hidden style={{ opacity: portfolioOpacity }} />
       )}
       <CabinetHomeHero />
+      {artState === 'failed' && (
+        <button
+          type="button"
+          className="absolute top-1/2 z-10 p-4 text-sm text-[var(--cabinet-home-ink)]"
+          onClick={() => setArtState('loading')}
+        >
+          图片加载失败，点击重试
+        </button>
+      )}
 
       <motion.div className="cabinet-home-stage min-h-0" style={{ opacity: cabinetOpacity }}>
         <CabinetBox
@@ -127,7 +172,7 @@ export default function CabinetHome({
           )}
           <ProfileDeckStack
             docked={profileDeckDocked}
-            homeIntroKey={profileDeckHomeIntroKey}
+            homeIntroKey={artState === 'ready' ? profileDeckHomeIntroKey : 0}
             onUndock={() => setProfileDeckDocked(false)}
           />
         </div>
