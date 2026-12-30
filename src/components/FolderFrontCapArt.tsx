@@ -1,4 +1,4 @@
-import capRasterUrl from '../assets/folder type/jiuzhou-folder-cap-raster.png'
+import capRasterUrl from '../web-assets/folder type/jiuzhou-folder-cap-raster.webp'
 import FolderPaper from './FolderPaper'
 import {
   categoryAccentFill,

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useTransform, type MotionValue } from 'framer-motion'
 import type { CabinetMode } from './Cabinet2DDiagram'
-import cabinetBackgroundUrl from '../../assets/cabinet/cabinet-background.png'
+import cabinetBackgroundUrl from '../../web-assets/cabinet/cabinet-background.webp'
 import CabinetBox from './CabinetBox'
 import CabinetHomeHero from './CabinetHomeHero'
 import ProfileDeckStack from './ProfileDeckStack'

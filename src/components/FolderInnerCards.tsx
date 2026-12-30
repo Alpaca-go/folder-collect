@@ -37,6 +37,7 @@ import {
   innerPocketVideoFocusSize,
 } from '../config/folderInnerCardArt'
 import FolderInnerCardFace from './FolderInnerCardFace'
+import { projectById } from '../data/portfolioProjects'
 
 type PocketSpreadPhase = 'hold' | 'centerSpin' | 'gather' | 'settled' | 'retract'
 
@@ -236,6 +237,10 @@ export default function FolderInnerCards({
   onSettledSpreadBackdropClick,
 }: FolderInnerCardsProps) {
   const pocketLayout = innerCardsProp ?? INNER_CARDS
+  const projectName = projectById(projectId)?.name ?? ''
+  const cardLabel = (i: number) => innerCardArt?.[i]?.videoSrc
+    ? `${projectName} 品牌影片`
+    : `${projectName} 作品图 ${pocketLayout.length - i}`
   const pocketPeekScaleForCard = (pocketIndex: number) =>
     INNER_CARD_INTRO.pocketOpenScale * innerPocketPeekScaleForCard(projectId, pocketIndex)
   const dockOnlyCount = innerPocketDockOnlyCount(pocketLayout)
@@ -884,6 +889,7 @@ export default function FolderInnerCards({
               }
             >
               <FolderInnerCardFace
+                label={cardLabel(i)}
                 scale={scale * portalScale}
                 art={cardArt}
                 expanded={isCardFocused && isVideoCard}
@@ -1107,7 +1113,7 @@ export default function FolderInnerCards({
                           }
                   }
                 >
-                  <FolderInnerCardFace scale={scale} art={cardArt} />
+                  <FolderInnerCardFace scale={scale} art={cardArt} label={cardLabel(i)} />
                 </motion.div>
               )
             })}

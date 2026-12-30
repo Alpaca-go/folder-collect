@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
-import folderPanelBackUrl from '../assets/folder type/folder-panel-back.png'
-import folderPanelFrontUrl from '../assets/folder type/folder-panel-front.png'
+import folderPanelBackUrl from '../web-assets/folder type/folder-panel-back.webp'
+import folderPanelFrontUrl from '../web-assets/folder type/folder-panel-front.webp'
 import FolderFrontCapArt from './FolderFrontCapArt'
 import FolderPaper from './FolderPaper'
 import { categoryAccentFill } from '../config/folderFrontCap'

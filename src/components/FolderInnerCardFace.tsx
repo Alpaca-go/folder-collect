@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react'
 import { designPx, FOLDER_DESIGN } from '../config/folderDesign'
 import {
   innerPocketArtDropShadow,
@@ -7,7 +6,8 @@ import {
 
 interface FolderInnerCardFaceProps {
   scale: number
-  art?: Pick<InnerPocketCardArt, 'src' | 'videoSrc'>
+  art?: InnerPocketCardArt
+  label: string
   expanded?: boolean
 }
 
@@ -71,30 +71,8 @@ function PlayButtonOverlay({ scale }: { scale: number }) {
   )
 }
 
-export default function FolderInnerCardFace({ scale, art, expanded = false }: FolderInnerCardFaceProps) {
-  const videoRef = useRef<HTMLVideoElement>(null)
+export default function FolderInnerCardFace({ scale, art, label, expanded = false }: FolderInnerCardFaceProps) {
   const videoSrc = art?.videoSrc
-  const posterSrc = art?.src
-  const [durationLabel, setDurationLabel] = useState<string | null>(null)
-
-  useEffect(() => {
-    setDurationLabel(null)
-  }, [videoSrc])
-
-  useEffect(() => {
-    const el = videoRef.current
-    if (!el || !videoSrc) return
-    if (expanded) {
-      el.muted = false
-      void el.play().catch(() => {
-        /** Autoplay may be blocked until user gesture — click already counts. */
-      })
-    } else {
-      el.muted = true
-      el.pause()
-      el.currentTime = 0
-    }
-  }, [expanded, videoSrc])
 
   if (videoSrc) {
     return (
@@ -102,28 +80,30 @@ export default function FolderInnerCardFace({ scale, art, expanded = false }: Fo
         className="relative h-full w-full overflow-hidden bg-neutral-900"
         style={{ filter: expanded ? undefined : innerPocketArtDropShadow(scale) }}
       >
-        <video
-          ref={videoRef}
-          src={videoSrc}
-          poster={posterSrc}
-          preload="metadata"
-          playsInline
-          controls={expanded}
-          className={`block h-full w-full select-none${
-            expanded ? ' object-contain' : ' object-cover object-center pointer-events-none'
-          }`}
-          aria-label={expanded ? 'Brand film playing' : 'Brand film'}
-          onLoadedMetadata={() => {
-            const duration = videoRef.current?.duration
-            if (duration != null && Number.isFinite(duration)) {
-              setDurationLabel(formatVideoDuration(duration))
-            }
-          }}
-        />
-        {!expanded && durationLabel ? (
-          <VideoDurationBadge scale={scale} label={durationLabel} />
-        ) : null}
-        {!expanded ? <PlayButtonOverlay scale={scale} /> : null}
+        {expanded ? (
+          <video
+            src={videoSrc}
+            poster={art.src}
+            playsInline
+            autoPlay
+            controls
+            className="block h-full w-full select-none object-contain"
+            aria-label={label}
+          />
+        ) : (
+          <>
+            <img
+              src={art.src}
+              alt={label}
+              draggable={false}
+              className="pointer-events-none block h-full w-full object-cover"
+            />
+            {art.durationSeconds != null && (
+              <VideoDurationBadge scale={scale} label={formatVideoDuration(art.durationSeconds)} />
+            )}
+            <PlayButtonOverlay scale={scale} />
+          </>
+        )}
       </div>
     )
   }
@@ -132,7 +112,7 @@ export default function FolderInnerCardFace({ scale, art, expanded = false }: Fo
     return (
       <img
         src={art.src}
-        alt=""
+        alt={label}
         draggable={false}
         className="pointer-events-none block h-full w-full select-none object-contain"
         style={{ filter: innerPocketArtDropShadow(scale) }}

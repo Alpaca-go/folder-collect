@@ -1,4 +1,12 @@
 @font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'Seriously Nostalgic Fine';
   src: url('../assets/fonts/seriously-nostalgic-fine.otf') format('opentype');
   font-weight: 400;
