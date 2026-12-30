@@ -38,6 +38,7 @@ import {
 } from '../config/folderInnerCardArt'
 import FolderInnerCardFace from './FolderInnerCardFace'
 import { projectById } from '../data/portfolioProjects'
+import { useFocusedImageZoom } from '../hooks/useFocusedImageZoom'
 
 type PocketSpreadPhase = 'hold' | 'centerSpin' | 'gather' | 'settled' | 'retract'
 
@@ -673,6 +674,9 @@ export default function FolderInnerCards({
     printScale * (SPREAD_PROMOTE.centerScale / SPREAD_PROMOTE.centerFocusScale),
     (viewportCenter.y * 2 * 0.66) / printHeight,
   )
+  const focusedArt = focusedCardIndex === null ? undefined : innerCardArt?.[focusedCardIndex]
+  const photoIndex = focusedArt?.src && !focusedArt.videoSrc ? focusedCardIndex : null
+  const { surfaceRef, imageRef } = useFocusedImageZoom(photoIndex, printScale, dismissCardFocus)
 
   const focusEase = [0.33, 0, 0.18, 1] as const
   const focusTransition = {
@@ -717,6 +721,8 @@ export default function FolderInnerCards({
         <div
           className="pointer-events-none fixed inset-0 z-[55]"
           data-inner-pocket-spread-portal
+          ref={surfaceRef}
+          style={photoIndex !== null ? { pointerEvents: 'auto', touchAction: 'none' } : undefined}
         >
         {pocketLayout.map((_, i) => {
           const from = spreadFrom[i]
@@ -785,7 +791,7 @@ export default function FolderInnerCards({
                   : placeholderCardBoxShadow(portalShadowY, portalShadowBlur),
                 // Keep a tap on a moving card from falling through to the close backdrop.
                 pointerEvents:
-                  useCenterSpinTween || (pileInteractive && (!pileFocusActive || isCardFocused))
+                  useCenterSpinTween || (pileInteractive && (!pileFocusActive || (isCardFocused && isVideoCard)))
                     ? 'auto'
                     : 'none',
                 touchAction: 'none',
@@ -889,6 +895,7 @@ export default function FolderInnerCards({
               }
             >
               <FolderInnerCardFace
+                imageRef={photoIndex === i ? imageRef : undefined}
                 label={cardLabel(i)}
                 scale={scale * portalScale}
                 art={cardArt}
@@ -896,7 +903,7 @@ export default function FolderInnerCards({
               />
               {isCardFocused ? (
                 <span className="sr-only">
-                  {isVideoCard ? 'Video expanded — tap to close' : 'Card expanded — tap to close'}
+                  {isVideoCard ? 'Video expanded — tap to close' : 'Pinch to zoom, drag to pan, tap to close'}
                 </span>
               ) : null}
             </motion.div>

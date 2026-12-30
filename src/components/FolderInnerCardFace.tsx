@@ -9,6 +9,7 @@ interface FolderInnerCardFaceProps {
   art?: InnerPocketCardArt
   label: string
   expanded?: boolean
+  imageRef?: React.Ref<HTMLImageElement>
 }
 
 function formatVideoDuration(totalSeconds: number): string {
@@ -71,7 +72,7 @@ function PlayButtonOverlay({ scale }: { scale: number }) {
   )
 }
 
-export default function FolderInnerCardFace({ scale, art, label, expanded = false }: FolderInnerCardFaceProps) {
+export default function FolderInnerCardFace({ scale, art, label, expanded = false, imageRef }: FolderInnerCardFaceProps) {
   const videoSrc = art?.videoSrc
 
   if (videoSrc) {
@@ -111,6 +112,7 @@ export default function FolderInnerCardFace({ scale, art, label, expanded = fals
   if (art?.src) {
     return (
       <img
+        ref={imageRef}
         src={art.src}
         alt={label}
         draggable={false}
