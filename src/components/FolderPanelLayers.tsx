@@ -79,7 +79,8 @@ interface FolderPanelFrontProps {
   flipped?: boolean
   /** Illustrator cap artwork on the front flap (template; customize per folder later). */
   frontCapArt?: boolean
-  folderStackIndex?: number
+  projectId?: string
+  volumeNumber?: number
   capOverlay?: ReactNode
 }
 
@@ -87,12 +88,13 @@ export function FolderPanelFront({
   stackShadow = 'off',
   flipped = false,
   frontCapArt = false,
-  folderStackIndex = 0,
+  projectId = '1',
+  volumeNumber = 1,
   capOverlay,
 }: FolderPanelFrontProps) {
   const capNode = frontCapArt
     ? capOverlay ?? (
-        <FolderFrontCapArt folderStackIndex={folderStackIndex} mirrored={flipped} />
+        <FolderFrontCapArt projectId={projectId} volumeNumber={volumeNumber} />
       )
     : null
   const flipStage = flipped && !frontCapArt

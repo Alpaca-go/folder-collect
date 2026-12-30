@@ -9,7 +9,9 @@ import type { SpreadCardLayout } from '../utils/innerCardSpread'
 type PocketSpreadPhase = 'hold' | 'centerSpin' | 'gather' | 'settled' | 'retract'
 
 interface StackFolderItemProps {
-  index: number
+  projectId: string
+  volumeNumber: number
+  stackIndex: number
   name: string
   isLast: boolean
   mode: FolderMode
@@ -43,7 +45,9 @@ interface StackFolderItemProps {
 }
 
 export default function StackFolderItem({
-  index,
+  projectId,
+  volumeNumber,
+  stackIndex,
   name,
   isLast,
   mode,
@@ -85,14 +89,16 @@ export default function StackFolderItem({
   return (
     <div
       ref={wrapperRef}
-      data-folder-index={index}
+      data-folder-index={stackIndex}
       className={`elastic-folder-wrapper${itemHidden ? ' opacity-0 pointer-events-none' : ''}${
         itemEntering ? ' folder-tail-enter' : ''
       }${focusAboveOverlay ? ' elastic-folder-wrapper--active-focus' : ''}`}
     >
       <FolderCard
+        projectId={projectId}
+        volumeNumber={volumeNumber}
         name={name}
-        index={index}
+        stackIndex={stackIndex}
         isLast={isLast}
         mode={mode}
         centerOffsetY={centerOffsetY}

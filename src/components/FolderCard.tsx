@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   FOLDER_DESIGN,
-  centerSpinFanForFolderIndex,
+  centerSpinFanForProjectId,
   folderHeightRatio,
   INNER_CARDS,
   INNER_CARD_INTRO,
@@ -33,8 +33,10 @@ const ACTIVE_FLAP_ROTATE_X = -36
 export type FolderMode = 'default' | 'active' | 'inactive' | 'closing' | 'returning' | 'revealing'
 
 interface FolderCardProps {
+  projectId: string
+  volumeNumber: number
   name: string
-  index: number
+  stackIndex: number
   isLast?: boolean
   mode: FolderMode
   centerOffsetY?: number
@@ -65,8 +67,10 @@ interface FolderCardProps {
 }
 
 export default function FolderCard({
+  projectId,
+  volumeNumber,
   name,
-  index,
+  stackIndex,
   isLast = false,
   mode,
   centerOffsetY = 0,
@@ -137,7 +141,7 @@ export default function FolderCard({
   const folderLifted = isCentered || folderDocked
   const usePanelShadow = folderLifted || !frontFlapOpen
   const useStackShadow = (folderLifted || !frontFlapOpen) && (!isLast || folderLifted)
-  const stackFlipped = stackLayerHorizontallyFlipped(index)
+  const stackFlipped = stackLayerHorizontallyFlipped(stackIndex)
   const stackScale =
     isCentered ? ACTIVE_SCALE : mode === 'inactive' ? STACK_SCALE * 0.92 : STACK_SCALE
   const canOpenFromStack = mode === 'default' || mode === 'revealing'
@@ -165,7 +169,8 @@ export default function FolderCard({
       ref={rootRef}
       className="relative w-full shrink-0 select-none [container-type:inline-size]"
       data-purpose="contact-card"
-      data-index={index}
+      data-project-id={projectId}
+      data-stack-index={stackIndex}
       data-folder-lifted={folderLifted || undefined}
       data-folder-docked={folderDocked || undefined}
       initial={false}
@@ -221,7 +226,7 @@ export default function FolderCard({
         },
       }}
       style={{
-        zIndex: isCentered || mode === 'returning' ? 100 : stackZIndexForIndex(index),
+        zIndex: isCentered || mode === 'returning' ? 100 : stackZIndexForIndex(stackIndex),
         transformPerspective: FOLDER_PERSPECTIVE,
         transformOrigin: '50% 0%',
         overflow: mode === 'active' || mode === 'closing' ? 'visible' : undefined,
@@ -288,8 +293,8 @@ export default function FolderCard({
           mirrored={stackFlipped}
           innerCardArt={innerCardArt}
           innerCards={pocketLayout}
-          centerSpinFan={centerSpinFanForFolderIndex(index)}
-          folderStackIndex={index}
+          centerSpinFan={centerSpinFanForProjectId(projectId)}
+          projectId={projectId}
           onSpinComplete={onSpinComplete}
           onPileCardFocusChange={onPileCardFocusChange}
           onSettledSpreadBackdropClick={onSettledSpreadBackdropClick}
@@ -327,7 +332,8 @@ export default function FolderCard({
           stackShadow={useStackShadow ? 'default' : 'off'}
           flipped={stackFlipped}
           frontCapArt
-          folderStackIndex={index}
+          projectId={projectId}
+          volumeNumber={volumeNumber}
         />
       </motion.div>
     </motion.div>

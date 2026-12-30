@@ -123,21 +123,34 @@ export const SEVEN_POCKET_CENTER_SPIN_FAN: readonly CenterSpinFanSlot[] =
 /** @deprecated Use {@link EIGHT_POCKET_CENTER_SPIN_FAN}. */
 export const FOURTH_FOLDER_CENTER_SPIN_FAN = EIGHT_POCKET_CENTER_SPIN_FAN
 
-const EIGHT_POCKET_FOLDER_INDICES = new Set([3, 5, 7, 8, 10, 11, 14, 15, 16, 17, 18, 19])
+const EIGHT_POCKET_PROJECT_IDS = new Set([
+  '4',
+  '6',
+  '8',
+  '9',
+  '11',
+  '12',
+  '15',
+  '16',
+  '17',
+  '18',
+  '19',
+  '20',
+])
 
-export function centerSpinFanForFolderIndex(index: number): readonly CenterSpinFanSlot[] {
-  if (index === 9) return SIX_POCKET_CENTER_SPIN_FAN
-  if (index === 12 || index === 13) return SEVEN_POCKET_CENTER_SPIN_FAN
-  if (EIGHT_POCKET_FOLDER_INDICES.has(index)) return EIGHT_POCKET_CENTER_SPIN_FAN
+export function centerSpinFanForProjectId(projectId: string): readonly CenterSpinFanSlot[] {
+  if (projectId === '10') return SIX_POCKET_CENTER_SPIN_FAN
+  if (projectId === '13' || projectId === '14') return SEVEN_POCKET_CENTER_SPIN_FAN
+  if (EIGHT_POCKET_PROJECT_IDS.has(projectId)) return EIGHT_POCKET_CENTER_SPIN_FAN
   return SPREAD_PROMOTE.centerSpinFan
 }
 
-export function innerCardsForFolderIndex(index: number): readonly InnerPocketCardDef[] {
-  if (index === 1) return SECOND_FOLDER_INNER_CARDS
-  if (index === 9) return SIX_FOLDER_INNER_CARDS
-  if (EIGHT_POCKET_FOLDER_INDICES.has(index)) return FOURTH_FOLDER_INNER_CARDS
-  if (index === 5) return SIXTH_FOLDER_INNER_CARDS
-  if (index === 12 || index === 13) return SEVEN_FOLDER_INNER_CARDS
+export function innerCardsForProjectId(projectId: string): readonly InnerPocketCardDef[] {
+  if (projectId === '2') return SECOND_FOLDER_INNER_CARDS
+  if (projectId === '10') return SIX_FOLDER_INNER_CARDS
+  if (projectId === '6') return SIXTH_FOLDER_INNER_CARDS
+  if (EIGHT_POCKET_PROJECT_IDS.has(projectId)) return FOURTH_FOLDER_INNER_CARDS
+  if (projectId === '13' || projectId === '14') return SEVEN_FOLDER_INNER_CARDS
   return INNER_CARDS
 }
 
@@ -145,13 +158,13 @@ export function innerCardsForFolderIndex(index: number): readonly InnerPocketCar
  * Open-pocket peek pose only. This is the sole scale-down for these folders —
  * artwork layout boxes keep their real PNG dimensions.
  */
-const FOLDER_INNER_POCKET_PEEK_SCALE: Partial<Record<number, number>> = {
-  4: 0.9,
-  5: 0.9,
+const FOLDER_INNER_POCKET_PEEK_SCALE: Partial<Record<string, number>> = {
+  '5': 0.9,
+  '6': 0.9,
 }
 
-export function innerPocketPeekScaleForFolderIndex(index: number): number {
-  return FOLDER_INNER_POCKET_PEEK_SCALE[index] ?? 1
+export function innerPocketPeekScaleForProjectId(projectId: string): number {
+  return FOLDER_INNER_POCKET_PEEK_SCALE[projectId] ?? 1
 }
 
 /**
@@ -160,18 +173,18 @@ export function innerPocketPeekScaleForFolderIndex(index: number): number {
  * match the rendered heights of the first folder (Alex m.).
  */
 const FOLDER_INNER_POCKET_PEEK_HEIGHT_FACTOR: Partial<
-  Record<number, Readonly<Record<number, number>>>
+  Record<string, Readonly<Record<number, number>>>
 > = {
-  1: { 6: 1.03891, 7: 1.066, 8: 1.08782 },
-  2: { 6: 0.97845, 7: 1.01018, 8: 1.04118 },
-  3: { 5: 0.88961, 6: 0.92294, 7: 0.95519 },
-  4: { 6: 0.97869, 7: 0.9998, 8: 1.02172 },
-  5: { 5: 0.97129, 6: 0.99214, 7: 1.01393 },
+  '2': { 6: 1.03891, 7: 1.066, 8: 1.08782 },
+  '3': { 6: 0.97845, 7: 1.01018, 8: 1.04118 },
+  '4': { 5: 0.88961, 6: 0.92294, 7: 0.95519 },
+  '5': { 6: 0.97869, 7: 0.9998, 8: 1.02172 },
+  '6': { 5: 0.97129, 6: 0.99214, 7: 1.01393 },
 }
 
-export function innerPocketPeekScaleForCard(folderIndex: number, pocketIndex: number): number {
-  const layerFactor = FOLDER_INNER_POCKET_PEEK_HEIGHT_FACTOR[folderIndex]?.[pocketIndex] ?? 1
-  return innerPocketPeekScaleForFolderIndex(folderIndex) * layerFactor
+export function innerPocketPeekScaleForCard(projectId: string, pocketIndex: number): number {
+  const layerFactor = FOLDER_INNER_POCKET_PEEK_HEIGHT_FACTOR[projectId]?.[pocketIndex] ?? 1
+  return innerPocketPeekScaleForProjectId(projectId) * layerFactor
 }
 
 export function innerPocketDockOnlyCount(cards: readonly InnerPocketCardDef[]): number {

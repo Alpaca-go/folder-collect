@@ -237,27 +237,11 @@ body {
   text-rendering: geometricPrecision;
 }
 
-/* Once the pocket is parked at the bottom, leave just the paper and its tab.
- * Keep the raster (and therefore the flap silhouette and shadow) untouched. */
-.folder-front-cap-art svg > :not(image) {
-  transition: opacity 180ms ease-out;
-}
-
-[data-folder-docked] .folder-front-cap-art svg > :not(image) {
-  opacity: 0;
-}
-
 /* On a shallow table the pile and tab occupy the same space. Only the
  * paper edge should show behind the artwork, without half a label. */
 @media (max-height: 560px) and (orientation: landscape) {
   [data-folder-docked] .folder-stack-label {
     opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .folder-front-cap-art svg > :not(image) {
-    transition: none;
   }
 }
 

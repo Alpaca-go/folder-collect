@@ -65,8 +65,8 @@ interface FolderInnerCardsProps {
     readonly y: number
     readonly rotate: number
   }>
-  /** Stack layer index for the per-folder open-pocket peek size. */
-  folderStackIndex?: number
+  /** Permanent project id for per-project open-pocket peek tuning. */
+  projectId: string
   onSpinComplete: () => void
   onPileCardFocusChange?: (scrim: PileFocusScrimState) => void
   /** Page-center pile is settled: tap outside cards to retract / close (see ContactList `handleClose`). */
@@ -230,14 +230,14 @@ export default function FolderInnerCards({
   innerCards: innerCardsProp,
   innerCardArt,
   centerSpinFan,
-  folderStackIndex = -1,
+  projectId,
   onSpinComplete,
   onPileCardFocusChange,
   onSettledSpreadBackdropClick,
 }: FolderInnerCardsProps) {
   const pocketLayout = innerCardsProp ?? INNER_CARDS
   const pocketPeekScaleForCard = (pocketIndex: number) =>
-    INNER_CARD_INTRO.pocketOpenScale * innerPocketPeekScaleForCard(folderStackIndex, pocketIndex)
+    INNER_CARD_INTRO.pocketOpenScale * innerPocketPeekScaleForCard(projectId, pocketIndex)
   const dockOnlyCount = innerPocketDockOnlyCount(pocketLayout)
   const pocketRef = useRef<HTMLDivElement>(null)
   const spreadWasRetractRef = useRef(false)

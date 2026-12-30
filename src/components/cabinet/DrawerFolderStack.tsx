@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { volumeNumberForProjectId } from '../../data/portfolioProjects'
 import DrawerMiniFolder from './DrawerMiniFolder'
 import {
   DRAWER_FOLDER_HOLD_MS,
@@ -73,7 +74,9 @@ export default function DrawerFolderStack({
           <div className="drawer-folder-slot-hit">
             <DrawerMiniFolder
               name={slot.name}
-              index={index}
+              projectId={slot.id}
+              volumeNumber={volumeNumberForProjectId(slot.id)}
+              stackIndex={index}
               width={slot.width}
               rotateX={slot.rotateX}
               scale={slot.scale}

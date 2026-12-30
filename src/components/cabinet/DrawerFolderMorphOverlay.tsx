@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 import type { MotionValue } from 'framer-motion'
 import { FOLDER_DESIGN } from '../../config/folderDesign'
 import { contacts } from '../../data/contacts'
+import { volumeNumberForProjectId } from '../../data/portfolioProjects'
 import DrawerMiniFolder from './DrawerMiniFolder'
 import { CABINET2_VIEW, DRAWER_TRAVEL_Y, folderClipRect } from './cabinet2Layout'
 import { DRAWER_FOLDER_SLOTS as drawerFolders } from './drawerFolderLayout'
@@ -177,7 +178,9 @@ export default function DrawerFolderMorphOverlay({
               folderRefs.current[index] = el
             }}
             name={name}
-            index={index}
+            projectId={id}
+            volumeNumber={volumeNumberForProjectId(id)}
+            stackIndex={index}
             width={FOLDER_DESIGN.width}
             {...DRAWER_MORPH_LAYOUT}
             isLast={index === folders.length - 1}

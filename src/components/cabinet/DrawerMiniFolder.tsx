@@ -9,7 +9,9 @@ import { FolderPanelBack, FolderPanelFront, type FolderPanelShadow } from '../Fo
 
 interface DrawerMiniFolderProps {
   name: string
-  index: number
+  projectId: string
+  volumeNumber: number
+  stackIndex: number
   width: number
   rotateX: number
   scale?: number
@@ -25,7 +27,9 @@ interface DrawerMiniFolderProps {
 
 function DrawerMiniFolder({
   name,
-  index,
+  projectId,
+  volumeNumber,
+  stackIndex,
   width,
   rotateX,
   scale = 1,
@@ -46,7 +50,7 @@ function DrawerMiniFolder({
     : !isLast
       ? 'default'
       : 'off'
-  const stackFlipped = stackLayerHorizontallyFlipped(index)
+  const stackFlipped = stackLayerHorizontallyFlipped(stackIndex)
 
   const labelFontSize = morphOverlay
     ? folderFontSize(labelDesignPx)
@@ -71,7 +75,8 @@ function DrawerMiniFolder({
           stackShadow={stackShadow}
           flipped={stackFlipped}
           frontCapArt
-          folderStackIndex={index}
+          projectId={projectId}
+          volumeNumber={volumeNumber}
         />
       </div>
       <div className="drawer-mini-folder-label-layer">

@@ -19,11 +19,12 @@ import {
   INNER_CARDS,
   SPREAD_PROMOTE,
   innerCardPocketFlapStartMs,
-  innerCardsForFolderIndex,
+  innerCardsForProjectId,
   innerPocketSpreadCount,
 } from '../config/folderDesign'
 import { spreadClusterOriginFromHost } from '../utils/pocketCardGeometry'
-import { innerPocketArtForFolderIndex } from '../config/folderInnerCardArt'
+import { innerPocketArtForProjectId } from '../config/folderInnerCardArt'
+import { volumeNumberForProjectId } from '../data/portfolioProjects'
 import CabinetHomeHero from './cabinet/CabinetHomeHero'
 import BackToCabinetButton from './cabinet/BackToCabinetButton'
 
@@ -280,8 +281,7 @@ export default function ContactList({
     if (!container) return
 
     const cardEls = [...element.querySelectorAll<HTMLElement>('[data-inner-pocket-card]')]
-    const contactIndex = contacts.findIndex((c) => c.id === id)
-    const pocketLayout = innerCardsForFolderIndex(contactIndex)
+    const pocketLayout = innerCardsForProjectId(id)
     if (cardEls.length < pocketLayout.length) return
 
     const host = viewHostRef.current
@@ -515,7 +515,9 @@ export default function ContactList({
             return (
               <StackFolderItem
                 key={contact.id}
-                index={index}
+                projectId={contact.id}
+                volumeNumber={volumeNumberForProjectId(contact.id)}
+                stackIndex={index}
                 name={contact.name}
                 isLast={index === contacts.length - 1}
                 mode={getMode(contact.id)}
@@ -557,8 +559,8 @@ export default function ContactList({
                 spreadRetractUndock={
                   activeId === contact.id && spreadRetractUndock
                 }
-                innerCards={innerCardsForFolderIndex(index)}
-                innerCardArt={innerPocketArtForFolderIndex(index)}
+                innerCards={innerCardsForProjectId(contact.id)}
+                innerCardArt={innerPocketArtForProjectId(contact.id)}
                 onPileCardFocusChange={
                   activeId === contact.id ? setPileFocusScrim : undefined
                 }
