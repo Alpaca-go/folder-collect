@@ -2,10 +2,17 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { execFileSync } = require('node:child_process')
+const inputDir = process.argv[2]
+if (!inputDir || inputDir.startsWith('--')) {
+  console.error('Usage: node scripts/prepare-media.cjs <original-assets-directory> [--images-only | --videos-only]')
+  process.exit(1)
+}
+const source = fs.realpathSync(inputDir)
+const output = fs.realpathSync(path.join(__dirname, '../src/web-assets'))
+if (source === output || source.startsWith(output + path.sep) || output.startsWith(source + path.sep)) {
+  throw new Error('Originals and web assets must be in separate directories.')
+}
 const sharp = require('sharp')
-
-const source = path.resolve('src/assets')
-const output = path.resolve('src/web-assets')
 const ffmpeg = process.env.FFMPEG || 'ffmpeg'
 const files = fs.readdirSync(source, { recursive: true })
 

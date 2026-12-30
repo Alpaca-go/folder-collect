@@ -10,7 +10,7 @@
 
 ## 素材维护
 
-- `src/assets/` 保留原件。页面使用 `src/web-assets/` 中的同名 WebP、MP4 和视频封面，常规构建无需再次转码。Inter 拉丁字形和授权文本位于 `public/fonts/`。
-- 更新原始素材后可运行 `node scripts/prepare-media.cjs`。此命令会重新生成网页素材，支持 `--images-only` 或 `--videos-only`。脚本使用独立的 sharp 0.35.6 和带 libx264 的 FFmpeg，不属于网站依赖。可用 `npm install --prefix .local-tools --no-save sharp@0.35.6` 单独安装并把 `NODE_PATH` 指向该目录下的 `node_modules`。若 FFmpeg 不在 PATH 中，可将环境变量 `FFMPEG` 设为可执行文件路径。
+- 页面使用 `src/web-assets/` 中的 WebP、MP4、视频封面和字体。Inter 拉丁字形和授权文本位于 `public/fonts/`。常规开发和构建无需原始素材。
+- 重新转码时传入外部备份中的素材根目录，例如 `node scripts/prepare-media.cjs "D:/backup/assets"`。该目录下应直接包含 `brand`、`cabinet`、`package` 等原始子目录。此命令会重新生成网页素材，支持 `--images-only` 或 `--videos-only`。脚本使用独立的 sharp 0.35.6 和带 libx264 的 FFmpeg，不属于网站依赖。可用 `npm install --prefix .local-tools --no-save sharp@0.35.6` 单独安装并把 `NODE_PATH` 指向该目录下的 `node_modules`。若 FFmpeg 不在 PATH 中，可将环境变量 `FFMPEG` 设为可执行文件路径。
 - 项目顺序和分类位于 `src/data/portfolioProjects.ts`。更换视频时同步更新 `src/config/folderInnerCardArt.ts` 里的时长，未播放时页面只加载封面。
 - 更换作品数量或年份时同步检查 `index.html`、`public/share.jpg` 与首页标题。
