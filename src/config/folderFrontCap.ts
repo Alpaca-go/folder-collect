@@ -38,6 +38,10 @@ export function folderFrontCapTypography(folderStackIndex: number): CoverPrint {
   return covers[folderStackIndex] ?? covers[0]
 }
 
-export function folderFrontCapNumberLabel(folderStackIndex: number): string {
-  return `${String(folderStackIndex + 1).padStart(2, '0')}.`
+export function folderFrontCapNumberLabel(
+  folderStackIndex: number,
+  style: 'brand' | 'legacy' = 'brand',
+): string {
+  const vol = String(folderStackIndex + 1).padStart(2, '0')
+  return style === 'brand' ? `Vol ${vol}.` : `${vol}.`
 }

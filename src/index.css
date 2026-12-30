@@ -192,6 +192,12 @@ body {
   pointer-events: none;
 }
 
+.folder-cap-vol-brand {
+  font-family: 'SeriouslyNostalgicFnIt-Reg', 'Seriously Nostalgic', serif;
+  font-style: italic;
+  text-rendering: geometricPrecision;
+}
+
 .folder-cap-type {
   font-family: 'Seriously Nostalgic', 'Times New Roman', serif;
   font-style: italic;
@@ -203,6 +209,31 @@ body {
   font-family: 'Bellamy Stevenson', cursive;
   stroke-width: 1.15;
   stroke-linejoin: round;
+  text-rendering: geometricPrecision;
+}
+
+.folder-cap-title-lg {
+  font-family: 'SeriouslyNostalgicFn-Regular', 'Seriously Nostalgic Fine', serif;
+  font-style: normal;
+  fill: #000;
+  text-rendering: geometricPrecision;
+}
+
+.folder-cap-tag {
+  font-family: 'BellamyStevenson', 'Bellamy Stevenson', serif;
+  text-rendering: geometricPrecision;
+}
+
+.folder-cap-pill-text {
+  font-family: 'SeriouslyNostalgicFnIt-Reg', 'Seriously Nostalgic', serif;
+  font-style: italic;
+  text-rendering: geometricPrecision;
+}
+
+.folder-cap-blurb {
+  font-family: 'SeriouslyNostalgicFnIt-Reg', 'Seriously Nostalgic', serif;
+  font-style: italic;
+  fill: #000;
   text-rendering: geometricPrecision;
 }
 
