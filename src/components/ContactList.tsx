@@ -391,7 +391,7 @@ export default function ContactList({
       }`}
     >
       {!hideContent && !upperCopyHidden && (
-        <BackToCabinetButton onClick={onBack} scrolled={listScrolled} />
+        <BackToCabinetButton onClick={onBack} scrolled={listScrolled} scrollRef={scrollRef} />
       )}
       <main
         ref={scrollRef}

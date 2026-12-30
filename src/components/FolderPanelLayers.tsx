@@ -2,6 +2,9 @@ import type { CSSProperties, ReactNode } from 'react'
 import folderPanelBackUrl from '../assets/folder type/folder-panel-back.png'
 import folderPanelFrontUrl from '../assets/folder type/folder-panel-front.png'
 import FolderFrontCapArt from './FolderFrontCapArt'
+import FolderPaper from './FolderPaper'
+import { categoryAccentFill } from '../config/folderFrontCap'
+import { projectCategoryForId } from '../data/portfolioProjects'
 import {
   FOLDER_BACK_FLAP_OPEN_BOTTOM_INSET,
   FOLDER_PSD_DOC,
@@ -42,6 +45,7 @@ function frontStackFilter(shadow: FolderPanelShadow) {
 }
 
 interface FolderPanelBackProps {
+  projectId: string
   flapOpen?: boolean
   panelShadow?: FolderPanelShadow
   /** Mirrored stack layer: flip the artwork only, never the folder's contents. */
@@ -49,6 +53,7 @@ interface FolderPanelBackProps {
 }
 
 export function FolderPanelBack({
+  projectId,
   flapOpen = false,
   panelShadow = 'off',
   flipped = false,
@@ -58,17 +63,23 @@ export function FolderPanelBack({
       className="folder-panel-stage"
       style={{ transform: flipped ? 'scaleX(-1)' : undefined }}
     >
-      <img
-        src={folderPanelBackUrl}
-        alt=""
-        draggable={false}
+      <svg
+        aria-hidden
+        viewBox={`0 0 ${FOLDER_PSD_LAYERS.back.w} ${FOLDER_PSD_LAYERS.back.h}`}
+        preserveAspectRatio="none"
         className="folder-panel-layer"
         style={{
           ...layerCssVars(FOLDER_PSD_LAYERS.back),
           filter: backPanelFilter(panelShadow),
           clipPath: flapOpen ? `inset(0 0 ${FOLDER_BACK_FLAP_OPEN_BOTTOM_INSET} 0)` : undefined,
         }}
-      />
+      >
+        <FolderPaper
+          src={folderPanelBackUrl}
+          layer={FOLDER_PSD_LAYERS.back}
+          accent={categoryAccentFill(projectCategoryForId(projectId))}
+        />
+      </svg>
     </div>
   )
 }

@@ -192,12 +192,6 @@ body {
   pointer-events: none;
 }
 
-.folder-cap-vol-brand {
-  font-family: 'SeriouslyNostalgicFnIt-Reg', 'Seriously Nostalgic', serif;
-  font-style: italic;
-  text-rendering: geometricPrecision;
-}
-
 .folder-cap-type {
   font-family: 'Seriously Nostalgic', 'Times New Roman', serif;
   font-style: italic;

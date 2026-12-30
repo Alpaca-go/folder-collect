@@ -34,6 +34,36 @@
   overflow: visible;
 }
 
+/* Match the viewport during the drawer morph and while the list scrolls. */
+.portfolio-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--portfolio-bg-base);
+  background-image:
+    radial-gradient(
+      ellipse 85% 80% at 50% 42%,
+      transparent 55%,
+      rgb(65 55 43 / var(--portfolio-bg-vignette-mid-opacity)) 80%,
+      rgb(65 55 43 / var(--portfolio-bg-vignette-opacity)) 100%
+    ),
+    radial-gradient(
+      ellipse 90% 65% at 30% 15%,
+      rgb(255 253 247 / var(--portfolio-bg-light-opacity)) 0%,
+      rgb(255 253 247 / var(--portfolio-bg-light-mid-opacity)) 45%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      var(--portfolio-bg-top) 0%,
+      var(--portfolio-bg-upper) 30%,
+      var(--portfolio-bg-lower) 65%,
+      var(--portfolio-bg-bottom) 100%
+    );
+  background-repeat: no-repeat;
+}
+
 .app-inline-pad {
   padding-left: var(--app-header-pad-x);
   padding-right: var(--app-header-pad-right);

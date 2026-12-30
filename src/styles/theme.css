@@ -1,5 +1,14 @@
 :root {
   --color-app-bg: #ece6df;
+  --portfolio-bg-base: #ded4cc;
+  --portfolio-bg-top: #ede8e3;
+  --portfolio-bg-upper: #e6ded7;
+  --portfolio-bg-lower: #ded4cc;
+  --portfolio-bg-bottom: #d8cdc4;
+  --portfolio-bg-light-opacity: 0.18;
+  --portfolio-bg-light-mid-opacity: 0.07;
+  --portfolio-bg-vignette-opacity: 0.045;
+  --portfolio-bg-vignette-mid-opacity: 0.018;
   --color-text-primary: #171717;
   --cabinet-home-ink: #51473d;
   --cabinet-home-ink-muted: #6e6155;

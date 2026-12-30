@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { motion, type MotionValue } from 'framer-motion'
+import { motion, useTransform, type MotionValue } from 'framer-motion'
 import type { CabinetMode } from './Cabinet2DDiagram'
 import cabinetBackgroundUrl from '../../assets/cabinet/cabinet-background.png'
 import CabinetBox from './CabinetBox'
@@ -22,6 +22,7 @@ export default function CabinetHome({
   /** Sync cabinet.css --profile-deck-move-duration */
   const PROFILE_DECK_EXIT_UNMOUNT_MS = 560
   const showProfileDeck = mode === 'home'
+  const portfolioOpacity = useTransform(cabinetOpacity, value => 1 - value)
 
   const [profileDeckDocked, setProfileDeckDocked] = useState(true)
   const [profileDeckExiting, setProfileDeckExiting] = useState(false)
@@ -97,6 +98,9 @@ export default function CabinetHome({
         <img src={cabinetBackgroundUrl} alt="" draggable={false} />
       </div>
 
+      {mode === 'away' && (
+        <motion.div className="portfolio-backdrop" aria-hidden style={{ opacity: portfolioOpacity }} />
+      )}
       <CabinetHomeHero />
 
       <motion.div className="cabinet-home-stage min-h-0" style={{ opacity: cabinetOpacity }}>

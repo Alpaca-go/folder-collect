@@ -68,7 +68,7 @@ function DrawerMiniFolder({
       }}
     >
       <div className="drawer-mini-folder-back">
-        <FolderPanelBack panelShadow={panelShadow} flipped={stackFlipped} />
+        <FolderPanelBack projectId={projectId} panelShadow={panelShadow} flipped={stackFlipped} />
       </div>
       <div className="drawer-mini-folder-front">
         <FolderPanelFront

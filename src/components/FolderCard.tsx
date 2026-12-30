@@ -253,6 +253,7 @@ export default function FolderCard({
 
       <div className="folder-panel-back absolute inset-0 z-10 pointer-events-none">
         <FolderPanelBack
+          projectId={projectId}
           flapOpen={backFlapClipOpen}
           panelShadow={usePanelShadow ? 'default' : 'off'}
           flipped={stackFlipped}

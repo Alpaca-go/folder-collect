@@ -1,4 +1,3 @@
-import cabinetBackgroundUrl from '../assets/cabinet/cabinet-background.png'
 import ContactList from './ContactList'
 
 interface PhoneFrameProps {
@@ -29,11 +28,7 @@ export default function PhoneFrame({
       className="relative flex h-full min-h-0 w-full flex-col bg-appBg"
       data-purpose="app-shell"
     >
-      {!measureOnly && (
-        <div className="app-cabinet-backdrop" aria-hidden>
-          <img src={cabinetBackgroundUrl} alt="" draggable={false} />
-        </div>
-      )}
+      {!measureOnly && <div className="portfolio-backdrop" aria-hidden />}
       <div className="relative z-[1] flex min-h-0 flex-1 flex-col overflow-visible">
       <ContactList
         onBack={onBack}

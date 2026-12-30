@@ -1,9 +1,9 @@
 import capRasterUrl from '../assets/folder type/jiuzhou-folder-cap-raster.png'
+import FolderPaper from './FolderPaper'
 import {
   categoryAccentFill,
   categoryPillLabel,
   categoryPillPath,
-  folderFrontCapNumberLabel,
   folderFrontCapTypography,
 } from '../config/folderFrontCap'
 import {
@@ -34,7 +34,6 @@ export default function FolderFrontCapArt({ projectId, volumeNumber }: FolderFro
   const category = projectCategoryForId(projectId)
   const accentFill = categoryAccentFill(category)
   const { subtitle, ink, first, firstSize, second } = folderFrontCapTypography(projectId)
-  const volLabel = folderFrontCapNumberLabel(volumeNumber, 'brand')
   const pillLabel = categoryPillLabel(category)
   const pillPath = categoryPillPath(category)
   const signFontSize = firstSize * (geo.signName.fontSize / SIGN_REF_EM)
@@ -54,24 +53,7 @@ export default function FolderFrontCapArt({ projectId, volumeNumber }: FolderFro
       aria-hidden
     >
       <svg className="block h-full w-full" viewBox={`0 0 ${layer.w} ${layer.h}`} preserveAspectRatio="none">
-        <image
-          href={capRasterUrl}
-          width={layer.w}
-          height={layer.h}
-          transform={flipSubstrate ? `translate(${layer.w} 0) scale(-1 1)` : undefined}
-        />
-        <polygon points={geo.corner} fill={accentFill} />
-        <text
-          x={geo.vol.x}
-          y={geo.vol.y}
-          textAnchor="start"
-          className="folder-cap-vol-brand"
-          fontSize={42.891}
-          fill="#E3DCD2"
-          transform={`rotate(${geo.vol.rotate} ${geo.vol.x} ${geo.vol.y})`}
-        >
-          {volLabel}
-        </text>
+        <FolderPaper src={capRasterUrl} layer={layer} accent={accentFill} flipped={flipSubstrate} />
         <rect
           x={geo.signPanel.x}
           y={geo.signPanel.y}
