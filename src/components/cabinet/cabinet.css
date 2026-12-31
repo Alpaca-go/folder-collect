@@ -385,6 +385,7 @@
 
 .profile-deck-layer--folder-face-slot {
   overflow: visible;
+  pointer-events: none;
 }
 
 /* Front and lining turn together around the original hinge. */

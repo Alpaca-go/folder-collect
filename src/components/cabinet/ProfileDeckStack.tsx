@@ -10,6 +10,7 @@ import folderBottomUrl from '../../web-assets/profile/folder-bottom.webp'
 import innerCard01Url from '../../web-assets/profile/inner-card-01.webp'
 import innerCard02Url from '../../web-assets/profile/inner-card-02.webp'
 import folderFaceUrl from '../../web-assets/profile/folder-face.webp'
+import WechatContact from './WechatContact'
 import {
   PROFILE_DECK_FOLDER_BOTTOM_ORIGIN,
   PROFILE_DECK_LAYER_ORDER,
@@ -180,7 +181,6 @@ export default function ProfileDeckStack({
           '--profile-deck-rotate-origin-y': `${PROFILE_DECK_FOLDER_BOTTOM_ORIGIN.yPct}%`,
         } as CSSProperties
       }
-      aria-hidden={!docked}
     >
       <div
         className={`profile-deck-motion${motionDocked ? ' profile-deck-motion--docked' : ''}`}
@@ -241,6 +241,7 @@ export default function ProfileDeckStack({
                   alt=""
                   draggable={false}
                 />
+                {key === 'innerCard01' && !docked && innerCard01FloatReady && <WechatContact />}
               </div>
             )
           })}
